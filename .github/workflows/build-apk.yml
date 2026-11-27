@@ -49,8 +49,8 @@ jobs:
           KA: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           if [ -n "$KS" ]; then
-            printf '%s' "$KS" | tr -d ' \r\n\t' > "$RUNNER_TEMP/casa.b64"
-            echo "Tamanho do código da chave: $(wc -c < "$RUNNER_TEMP/casa.b64") caracteres (esperado: 3808)"
+            printf '%s' "$KS" | python3 -c "import re,sys; t=re.sub(r'\s+','',sys.stdin.read()); m=max(re.findall(r'[A-Za-z0-9+/]{500,}={0,2}',t) or [''],key=len); sys.stdout.write(m)" > "$RUNNER_TEMP/casa.b64"
+            echo "Tamanho do código da chave: $(wc -c < "$RUNNER_TEMP/casa.b64") caracteres (esperado: 3724)"
             if ! base64 -d "$RUNNER_TEMP/casa.b64" > "$RUNNER_TEMP/casa.jks" 2>/dev/null; then
               echo "::error::O segredo ANDROID_KEYSTORE_BASE64 não é um código válido. Copie de novo a linha inteira do arquivo Segredos_GitHub_Chave_CASA.txt (sem cortar o início ou o fim) e atualize o segredo."
               exit 1
