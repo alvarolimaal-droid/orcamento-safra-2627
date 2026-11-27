@@ -45,9 +45,21 @@ jobs:
         id: chave
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/casa.jks"
+            printf '%s' "$KS" | tr -d ' \r\n\t' > "$RUNNER_TEMP/casa.b64"
+            echo "Tamanho do código da chave: $(wc -c < "$RUNNER_TEMP/casa.b64") caracteres (esperado: 3808)"
+            if ! base64 -d "$RUNNER_TEMP/casa.b64" > "$RUNNER_TEMP/casa.jks" 2>/dev/null; then
+              echo "::error::O segredo ANDROID_KEYSTORE_BASE64 não é um código válido. Copie de novo a linha inteira do arquivo Segredos_GitHub_Chave_CASA.txt (sem cortar o início ou o fim) e atualize o segredo."
+              exit 1
+            fi
+            if ! keytool -list -keystore "$RUNNER_TEMP/casa.jks" -storepass "$KSP" -alias "$KA" > /dev/null 2>&1; then
+              echo "::error::A chave foi lida, mas a senha (ANDROID_KEYSTORE_PASSWORD) ou o nome (ANDROID_KEY_ALIAS = casa-orcamento) não conferem. Confira esses dois segredos."
+              exit 1
+            fi
+            echo "Chave da CASA conferida."
             echo "assinado=sim" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::Chave da CASA não cadastrada nos segredos do repositório: gerando só APK de teste, sem publicar versão."
