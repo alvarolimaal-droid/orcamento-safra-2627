@@ -1,0 +1,6 @@
+{
+  "appId": "br.com.casa.orcamentoagricola",
+  "appName": "Orçamento Agrícola",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

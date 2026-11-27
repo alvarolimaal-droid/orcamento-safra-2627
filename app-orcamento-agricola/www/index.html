@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E2E1F">
+<title>Orçamento Agrícola CASA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: cabeçalho verde institucional (CASA v2), barra de abas fixa, conteúdo em painéis; números em Archivo tabular */
+:root{
+  --verde:#1A6B3C; --verde-esc:#0E2E1F; --verde-med:#14512F; --lima:#A8C93A; --ambar:#C98A0B; --vermelho:#B23A2F;
+  --bg:#F3F6F2; --card:#FFFFFF; --ink:#16241B; --muted:#5D6B62; --line:#DCE4DD; --soft:#EBF1EB; --input:#FFFFFF;
+  --font-body:Arial,"Helvetica Neue",Helvetica,sans-serif; --font-num:"Archivo",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1712; --card:#16211A; --ink:#E4EDE6; --muted:#9DB0A3; --line:#2A3A30; --soft:#1C2A21; --input:#101914;
+  --verde:#3E9A63; --lima:#B9D64E; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0F1712; --card:#16211A; --ink:#E4EDE6; --muted:#9DB0A3; --line:#2A3A30; --soft:#1C2A21; --input:#101914;
+  --verde:#3E9A63; --lima:#B9D64E; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--font-body)}
+.num,td.n,th.n,.kpi .v{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+header.top{background:linear-gradient(120deg,#0E2E1F 0%,#14512F 55%,#1A6B3C 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 14px calc(20px + env(safe-area-inset-left))}
+footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.top-row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+.top h1{font:800 22px/1.15 var(--font-num);margin:0;text-wrap:balance;letter-spacing:.2px}
+.top .sub{color:#CFE3D4;font-size:13px;margin-top:4px}
+.cen{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cen label{font-size:12px;color:#CFE3D4}
+.cen select,.cen input{background:#0E2E1F;color:#fff;border:1px solid #3B7553;border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:6px 11px;font:600 13px var(--font-body);cursor:pointer}
+.btn:hover{border-color:var(--verde)}
+.top .btn{background:transparent;color:#fff;border-color:#5C9A73}
+.top .btn:hover{background:#ffffff1a}
+.top .btn.pri{background:var(--lima);color:#0E2E1F;border-color:var(--lima)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--lima);outline-offset:1px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--verde-esc);display:flex;gap:2px;padding:0 12px;overflow-x:auto}
+nav.tabs button{background:none;border:0;color:#CFE3D4;padding:11px 14px;font:600 13px var(--font-body);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:#fff;border-bottom-color:var(--lima)}
+nav.tabs .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--ambar);color:#fff;font-size:11px;line-height:18px;text-align:center}
+main{padding:16px;max-width:1500px;margin:0 auto}
+section.panel{display:none}
+section.panel.on{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card h2{font:700 15px var(--font-num);margin:0 0 10px;color:var(--ink)}
+.card h3{font:700 13px var(--font-num);margin:14px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.hint{color:var(--muted);font-size:12.5px;max-width:75ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--verde);border-radius:8px;padding:10px 12px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:21px;font-weight:700;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.warn{border-left-color:var(--ambar)}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.tw{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:700;color:var(--muted);background:var(--soft);position:sticky;top:0;z-index:1}
+td.n,th.n{text-align:right}
+tr.sub td:first-child{padding-left:22px;color:var(--muted)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink);background:var(--soft)}
+tr.grp td{font-weight:700}
+td.es,th.es{background:color-mix(in srgb,var(--verde) 7%,transparent)}
+.pos{color:var(--vermelho)} .neg{color:var(--verde)}
+input.c,select.c{width:92px;background:var(--input);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:3px 5px;font:12.5px var(--font-num);text-align:right}
+input.c.w{width:110px} input.c.s{width:64px} select.c{text-align:left;width:auto;max-width:260px;font-family:var(--font-body)}
+input.c:focus{border-color:var(--verde)}
+input.c.chg{background:color-mix(in srgb,var(--lima) 22%,var(--input))}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:700}
+.pill.ok{background:color-mix(in srgb,var(--verde) 16%,transparent);color:var(--verde)}
+.pill.al{background:color-mix(in srgb,var(--ambar) 20%,transparent);color:var(--ambar)}
+.pill.cr{background:color-mix(in srgb,var(--vermelho) 16%,transparent);color:var(--vermelho)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.form{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center}
+.form .lab{font-size:13px}
+.form .u{font-size:12px;color:var(--muted);min-width:44px}
+.form .der{font:600 13px var(--font-num);text-align:right;color:var(--verde)}
+.alert{border-left:4px solid var(--ambar);background:color-mix(in srgb,var(--ambar) 9%,var(--card));padding:9px 12px;border-radius:6px;font-size:13px}
+.alert.cr{border-left-color:var(--vermelho);background:color-mix(in srgb,var(--vermelho) 8%,var(--card))}
+.alert b{display:block;margin-bottom:2px}
+.alerts{display:grid;gap:8px}
+.toggle{display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--ink);padding:5px 10px;font:600 12.5px var(--font-body);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--verde);color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters input,.filters select{background:var(--input);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px}
+svg text{fill:var(--muted);font:11px var(--font-body)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;min-width:80px}
+.bar>span{display:block;height:100%;background:var(--verde)}
+.btn.mini{padding:2px 7px;font-size:11.5px}
+.plist{max-height:46vh;overflow:auto;display:grid;gap:2px}
+.pitem{text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:13px var(--font-body);cursor:pointer}
+.pitem:hover,.pitem:focus-visible{border-color:var(--verde);background:var(--soft)}
+dialog{width:min(620px,94vw)}
+.eqrow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+.eqbox{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card);border-top:5px solid var(--verde)}
+.eqbox.forn{border-top-color:#7E9C86}.eqbox.tot{border-top-color:var(--verde-esc);background:var(--soft)}
+.eqbox .l{font-size:12.5px;color:var(--muted);font-weight:700}.eqbox .v{font:800 24px var(--font-num);margin:2px 0 4px}.eqbox .s{font-size:12.5px;color:var(--muted)}.eqbox .s b{color:var(--ink)}
+.eqop{align-self:center;font:800 26px var(--font-num);color:var(--muted)}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:14px 0 6px}
+tr.sec td{background:var(--verde-esc);color:#fff;font-weight:700;font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;padding:5px 7px}
+@media (max-width:800px){.eqrow{grid-template-columns:1fr}.eqop{justify-self:center;line-height:1}}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--verde-esc);color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:360px}
+.toast.on{opacity:1}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:min(560px,92vw)}
+dialog textarea{width:100%;height:200px;font:12px monospace;background:var(--input);color:var(--ink);border:1px solid var(--line)}
+footer{color:var(--muted);font-size:12px;padding:6px 16px 24px;max-width:1500px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media (max-width:600px){.top h1{font-size:18px} main{padding:10px} .card{padding:12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div>
+      <h1>Orçamento Agrícola · Safra 26/27</h1>
+      <div class="sub">CASA · Área × Dose × Preço, a partir da planilha Resumo_Agricola.xlsx · <span id="saveState">cenário não salvo</span></div>
+    </div>
+    <div class="cen">
+      <label for="cenSel">Cenário</label>
+      <select id="cenSel" aria-label="Cenário"></select>
+      <button class="btn pri" id="bSave">Salvar</button>
+      <button class="btn" id="bSaveAs">Salvar como…</button>
+      <button class="btn" id="bReset">Começar do zero</button>
+      <button class="btn" id="bExport">Exportar</button>
+      <button class="btn" id="bImport">Importar</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<main>
+  <section class="panel" id="p-resumo"></section>
+  <section class="panel" id="p-premissas"></section>
+  <section class="panel" id="p-insumos"></section>
+  <section class="panel" id="p-pessoal"></section>
+  <section class="panel" id="p-combustivel"></section>
+  <section class="panel" id="p-equip"></section>
+  <section class="panel" id="p-fret"></section>
+  <section class="panel" id="p-arrend"></section>
+  <section class="panel" id="p-forn"></section>
+  <section class="panel" id="p-aloj"></section>
+  <section class="panel" id="p-adm"></section>
+  <section class="panel" id="p-capex"></section>
+  <section class="panel" id="p-alertas"></section>
+</main>
+<footer>Base: planilha Resumo_Agricola.xlsx (abas Premissas, Insumos, Folha Rural/Motor/Oficina, Combustivel, Equip Agric, Fretistas, Parc Arrend, Fornec Cana, Alojam, Adm, Invest., Resumo e Forecast). Valores em R$, sem centavos. Entressafra = abr–ago; Safra = set–mar.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><h2 id="dlgT" style="margin-top:0;font:700 16px var(--font-num)"></h2><div id="dlgB"></div><div class="row" style="justify-content:flex-end;margin-top:12px" id="dlgA"></div></dialog>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+<script id="base" type="application/json">{"premissas":{"areaTotal":38730.59,"naoColhe":1500.0,"areaColhivel":33583,"tch":58.46,"fornecedorT":550000.0,"pManual":0.5994,"refInv":3000.0,"refVer":2000.0,"doseInv":11.0,"doseVer":11.0,"areas":{"fertirrig":7000.0,"torta":2661.12,"cortador":800.0,"corretSoca":9000.0,"micro":8000.0,"vinhaca":5000.0,"cigarrinha":25000.0,"bioCig":2000.0,"diatrea":2000.0,"brocaGig":5000.0,"cotesia":18000.0,"tetra":12000.0,"foliar":8000.0,"maturador":8000.0,"inibidor":500.0,"regulador":7000.0,"fungicida":8000.0}},"areaLabels":{"fertirrig":"Área de fertirrigação Aspersão + Localizada","fertMineral":"Área de Fertilizante Mineral","torta":"Área Torta na Socaria","cortador":"Área para controle químico - Cortador de Soqueira","corretSoca":"Área para aplicação de corretivos em soqueira","micro":"Micros Nutrientes","vinhaca":"Bioinsumos Vinhaça Localizada","cigarrinha":"Área para controle químico de cigarrinha","bioCig":"Bioinsumos - Controle Biológico de Cigarrinha","diatrea":"Área para controle químico de diatrea","brocaGig":"Área para controle químico de broca gigante","cotesia":"Área de Liberações de Cotesia controle de broca","tetra":"Área de Liberações de Cotesia Tetrastichus howardi","foliar":"Adubação Foliar","maturador":"Área de maturador","inibidor":"Área de inibidor de florescimento","regulador":"Regulador de Crescimento","fungicida":"Área de fungicida"},"curvaMoagem":[0,0,0,0,0,0.12521489753877718,0.18984739317327073,0.18465929043938328,0.1788266452832869,0.1679029725029601,0.1301577019301232,0.02339109913219423],"insumos":[],"pessoal":[{"nome":"Folha Rural","hc":[3000.0,3000.0,3100.0,3300.0,3800.0,4400.0,4400.0,4400.0,4400.0,4400.0,4000.0,3000.0],"custo":[2095,2095,2095,2095,2095,2774.2426,2774.2426,2774.2426,2774.2426,2774.2426,2774.2426,2774.2426],"ajuste":[0,0,0,0,0,-140000,-140000,-140000,-140000,-140000,-140000,-140000],"hcReal":[3161.0,3196.0,3447.0,3999.0,4145.0,5099.0,5062.0,5068.0,4852.0,4720.0,4599.0,3100.0]},{"nome":"Motoristas e Operadores","hc":[451.0,451.0,451.0,451.0,713.0,713.0,713.0,713.0,713.0,713.0,713.0,713.0],"custo":[2242,2242,2242,2242,2242,3744,3744,3744,3744,3968.6400000000003,3968.6400000000003,3968.6400000000003],"ajuste":[0,0,0,0,0,0,0,0,0,0,0,0]},{"nome":"Oficina","hc":[238,238,238,238,238,238,238,238,238,238,238,238],"custo":[2305.765434873949,3342.4044054621845,3583.194773109243,3782.0849348739503,4166.447405462185,5546.2861488595445,5523.426634153662,7330.147119447779,5416.28450180072,5255.17941944778,4903.635496758704,3267.750546338535],"ajuste":[0,0,0,0,0,0,0,0,0,0,0,0]}],"combustivel":[{"cat":"Próprio","tipo":"Diesel S-10","litros":[121679.28071708156,105625.69468650327,120387.74350049353,152755.01611953168,168443.1448896509,618582.1759329912,966545.6130750501,862474.0758367664,821607.0155577807,811658.2861291779,738625.8103662325,359324.81724898366],"preco":[6.2,6.25,6.3,6.35,6.4,6.5,6.527,6.8,6.85,6.85,6.85,6.85]},{"cat":"Próprio","tipo":"Alcool","litros":[9734.530000000008,10100.750000000004,8749.43,10449.319999999998,6010.839999999997,8618.470000000003,15860.780000000012,14202.970000000003,16679.010000000002,15811.37,14227.730000000005,11420.830000000005],"preco":[2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44]},{"cat":"Próprio","tipo":"Gasolina","litros":[1792.8999999999996,2066.999999999999,2162.3999999999996,2565.7999999999984,5491.399999999997,5863.100000000006,2891.8,2678.800000000001,2908.7999999999984,2125.199999999999,2232.9999999999995,2253.2999999999993],"preco":[6.1,6.15,6.2,6.25,6.3,6.35,6.45,6.55,6.7,6.7,6.7,6.7]},{"cat":"Fretistas","tipo":"Diesel S-10","litros":[40000.0,40000.0,50000.0,60000.0,82000.0,135000.0,180000.0,200000.0,200000.0,200000.0,200000.0,100000.0],"preco":[6.2,6.25,6.3,6.35,6.4,6.5,6.527,6.8,6.85,6.85,6.85,6.85]},{"cat":"Fretistas","tipo":"Alcool","litros":[8000.0,7000.0,10000.0,13000.0,18000.0,13000.0,4000.0,4000.0,4500.0,4000.0,4000.0,4000.0],"preco":[2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44]},{"cat":"Terceiros","tipo":"Diesel S-10","litros":[4500.0,4000.0,4000.0,3000.0,3700.0,44500.0,64000.0,60000.0,60000.0,60000.0,60000.0,60000.0],"preco":[6.2,6.25,6.3,6.35,6.4,6.5,6.527,6.8,6.85,6.85,6.85,6.85]},{"cat":"Terceiros","tipo":"Alcool","litros":[15000.0,15000.0,14500.0,15500.0,14000.0,19500.0,27500.0,25000.0,25000.0,20000.0,20000.0,20000.0],"preco":[2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44,2.44]},{"cat":"Terceiros","tipo":"Gasolina","litros":[2000.0,1500.0,1500.0,1800.0,5000.0,5000.0,2200.0,1500.0,1800.0,1800.0,1800.0,1800.0],"preco":[6.1,6.15,6.2,6.25,6.3,6.35,6.45,6.55,6.7,6.7,6.7,6.7]}],"historico":{"SALARIOS":[151709762.29,162039444.1,119300563.59],"INSUMOS":[67292031.0,79297029.0,61940804.677227914],"Herbicidas":[14758314.841097062,13528126.449131077,14537804.975541955],"Inseticidas":[6117702.324173835,5959974.174916719,6980700.4780632835],"Fungicidas":[759096.0074551491,1177859.9338271061,2097403.3546721567],"Fertilizantes":[39507286.13539218,50961540.37276941,56985609.75265396],"Corretivos":[5999637.3253840925,7669528.205287743,4152967.0664989194],"Maturadores":[149994.64106631622,0.0,0.0],"FORNECEDOR DE CANA":[90588053.0,126229276.0,62283580.0],"ARREND / PARCERIA":[50125269.0,58736182.0,40325952.0],"COMBUSTIVEL":[31325616.0,41407428.0,27866883.0],"EQUIPAMENTOS AGRICOLAS":[24610912.15,24759897.859999996,0.0],"FRETISTAS":[8547350.0,15869059.0,13331204.0],"E.P.I.":[0.0,0.0,0.0],"SERVIÇOS":[0.0,0.0,0.0],"ALOJAMENTOS":[4616360.52,4573697.6109799985,0.0],"ADM AGRICOLA":[0.0,0.0,0.0],"TOTAL":[424198993.43999994,508338315.96000004,325048987.2672279],"INVESTIMENTOS (CAPEX)":[0.0,0.0,0.0]},"referencia":{"SALARIOS":151174538.7833,"INSUMOS":79835742.11858922,"Herbicidas":13139678.649999999,"Inseticidas":6708730.316100001,"Fungicidas":658337.3379999998,"Fertilizantes":49671080.8278984,"Corretivos":8784301.98659083,"Maturadores":873613.0,"FORNECEDOR DE CANA":0.0,"ARREND / PARCERIA":47471385.17000001,"COMBUSTIVEL":53470131.335657656,"EQUIPAMENTOS AGRICOLAS":22718925.08023473,"FRETISTAS":24231499.039999995,"E.P.I.":0.0,"SERVIÇOS":0.0,"ALOJAMENTOS":300000.0,"ADM AGRICOLA":30626494.084319998,"TOTAL":409828715.6121016,"INVESTIMENTOS (CAPEX)":21356000.0},"precoBase":"cot","catalogo":[["1521330","SULFATO DE AMONIO 20-00-00 MA 05007-10001-0","FERTILIZANTES","Ton"],["1521356","GESSO AGRICOLA","CORRETIVOS","Ton"],["1474545","SUPER FOSFATO SIMPLES GRANULADO","FERTILIZANTES","Ton"],["1521328","CLORETO DE POTASSIO 00-00-58 MA05007-10005-2?","FERTILIZANTES","Ton"],["1521336","CALCARIO (TON)","CORRETIVOS","Ton"],["1313969","CODAFOL MAXIMUS 08-11-3","FERTILIZANTES","Lt"],["1521334","MAP (ENSACADO)","FERTILIZANTES","Ton"],["1521362","FORMULA (14-00-18) FARELADO AL. 05007 10027-3","FERTILIZANTES","Ton"],["1521326","FORMULA (13-00-20) MA 00027-7","FERTILIZANTES","Ton"],["1313889","KAPPA - V","FERTILIZANTES","Kg"],["1313895","REDUFOL","HERBICIDA","Lt"],["1521365","UREIA 44-00-00 MA 05007 -10004-4","FERTILIZANTES","Ton"],["1314025","POTAMOL (ML-1410) - 12 X 1","FERTILIZANTES","Lt"],["1314194","BOOSTER","FERTILIZANTES","Lt"],["1314195","SUPA MOLY","FERTILIZANTES","Lt"],["1521354","AGRIFLEX","FERTILIZANTES","Lt"],["1521353","KYMON PLUS UBYFOL","FERTILIZANTES","Lt"],["1521352","BORTRAC 5L COD. P7C1BR9UV","FERTILIZANTES","Lt"],["1521351","MANCOZIN","FERTILIZANTES","Lt"],["1521350","ZINTRAC 10L COD. P7C23H10T","FERTILIZANTES","Lt"],["1314097","AGRI AMINO","FERTILIZANTES","Lt"],["1314098","AGRI MANGANES","FERTILIZANTES","Lt"],["1314100","AGRI COBRE","FERTILIZANTES","Lt"],["1314101","AGRI ZINCO","FERTILIZANTES","Lt"],["1314102","AGRI BORO","FERTILIZANTES","Lt"],["1314094","MS CANA","FERTILIZANTES","Kg"],["1314120","AGRI-RAIZ","FERTILIZANTES","Lt"],["1314121","AGRI-SOLO","FERTILIZANTES","Lt"],["1314159","AGRI FINAL K HF","FERTILIZANTES","Lt"],["1314136","VEGA GREEN","FERTILIZANTES","Kg"],["1314147","MANTRAC 1,827 3,8%N p/p (69g N/I) 27,4%","FERTILIZANTES","Lt"],["1314148","MOLYTRAC 1,632 +15,33%Mo +15,33% P205","FERTILIZANTES","Lt"],["1314176","UBYFOL N - 32.","FERTILIZANTES","Lt"],["1314173","ACQUAGEL 06-00-00 + 07S {GRANEL}","FERTILIZANTES","Ton"],["1314183","HAVA Zn","FERTILIZANTES","Lt"],["1314184","HAVA - B","FERTILIZANTES","Lt"],["1314185","QRAB - Cu","FERTILIZANTES","Lt"],["1314186","QRAB - Mn","FERTILIZANTES","Lt"],["1314178","AGRI MOLIBDENIO - BB 50L","FERTILIZANTES","Lt"],["1314193","FORTH DS","FERTILIZANTES","Lt"],["1314200","FORMULA 14-00-18 (+5% BORO +5% COBRE +5%","FERTILIZANTES","Ton"],["1314206","QRAB - Mo","FERTILIZANTES","Lt"],["1314204","EFFICACE CANAAL - 51629 10045-9 12% CA;0","FERTILIZANTES","Lt"],["1314202","QRAB B","FERTILIZANTES","Lt"],["1410218","SINORGAN AL 51629 10039-4","FERTILIZANTES","Kg"],["1467658","NITAMIN","FERTILIZANTES","Lt"],["1467659","FREEFOS","FERTILIZANTES","Lt"],["1521649","RAIZ 1L COD. P7D3SR103","FERTILIZANTES","Lt"],["1521784","UBYFOL DISPERSE","FERTILIZANTES","Lt"],["1539839","FERTILIZANTE DE VARREDURA","FERTILIZANTES","Ton"],["1540120","SUPER GOLD HUMICS","FERTILIZANTES","Ton"],["1546778","AMINO LONGEVUS PLANTA 20L BB","FERTILIZANTES","Lt"],["1547025","QRAB ZN","FERTILIZANTES","Lt"],["1547026","DOWSLEY BLACK","FERTILIZANTES","Lt"],["1547027","HAVA LIFT","FERTILIZANTES","Lt"],["1547028","VEGA BROWN","FERTILIZANTES","Kg"],["1547065","CALCÁRIO DIOPSIDIO","CORRETIVOS","Ton"],["1547171","AMAZINC","FERTILIZANTES","Lt"],["1550474","FORMULA (16-00-23)","FERTILIZANTES","Ton"],["1550655","XEQUE MATE","HERBICIDA","Lt"],["1550981","PESO MAIS","MATURADOR","Kg"],["1550982","MULTIMICROS NE","FERTILIZANTES","Kg"],["1554515","SUPER FOSFATO SIMPLES + 15% CA+9%S(9%S-SO","FERTILIZANTES","Ton"],["1560340","EFFICACE AL 51629 10114-5 20% Ca+1,25%Mg","FERTILIZANTES","Kg"],["1563674","FORMULA (17-08-23)","FERTILIZANTES","Ton"],["1568753","VLT GOLD 4X5","FERTILIZANTES","Lt"],["1564266","FORMULA 13-33-08","FERTILIZANTES","Ton"],["1573628","NUTRI C","FERTILIZANTES","Lt"],["1573574","FERTI LONGEVUS SOCA 20L BB QUALYQUIMICA","FERTILIZANTES","Lt"],["1573575","FERTI LONGEVUS PLANTA 20L BB QUALYQUIMIC","FERTILIZANTES","Lt"],["1573576","N-MOL","FERTILIZANTES","Lt"],["1573578","EXPERTGROW","FERTILIZANTES","Lt"],["1577937","PHOSFIX 4X5","FERTILIZANTES","Lt"],["1582895","RIPER","FERTILIZANTES","Lt"],["1582912","ML ZINCO UBYFOL","FERTILIZANTES","Lt"],["1582869","MAP UHF ENSACADO","FERTILIZANTES","Ton"],["1582914","QRAB GROOVE","FERTILIZANTES","Lt"],["1582915","HAVA LOAD","MATURADOR","Lt"],["1582916","HAVA SOLE","FERTILIZANTES","Lt"],["1582987","FORMULA 00-33-00+12%Ca+4%S(4%S-SO4)","FERTILIZANTES","Ton"],["1596784","COLHEITAH 20L","FERTILIZANTES","Lt"],["1587144","FERTI ENERGY CANA 20L BB","FERTILIZANTES","Lt"],["1587209","YARAVITA FOLICARE SC 25Kg","FERTILIZANTES","Kg"],["1589567","FORMULA (16-05-20)","FERTILIZANTES","Ton"],["1589570","NITROSSULFOCALCIO","FERTILIZANTES","Ton"],["1596789","QRAB AUX","FERTILIZANTES","Lt"],["1596790","QRAB ROOF","FERTILIZANTES","Lt"],["1596791","QRAB LIGHT","FERTILIZANTES","Lt"],["1597307","BROADACRE BLACK","FERTILIZANTES","Lt"],["1597306","BORO SUPER","FERTILIZANTES","Lt"],["1597305","REACTION","FERTILIZANTES","Lt"],["1599962","YARAVITA BORTRACY","FERTILIZANTES","Lt"],["1597571","YARA VITA BIOTRAC","FERTILIZANTES","Lt"],["1599963","YARAVITA FOLICARE","FERTILIZANTES","Lt"],["1599964","YARAVITA MANCOZIN","FERTILIZANTES","Lt"],["1599965","YARAVITA MOLYTRAC","FERTILIZANTES","Lt"],["1597934","NITROMAX","FERTILIZANTES","Lt"],["1599787","HAVA SAVE","FERTILIZANTES","Lt"],["1599785","QRAB DEFENSE","FERTILIZANTES","Lt"],["1599789","AKTIVADOR","FERTILIZANTES","Kg"],["1599788","CANOPY DRY","FERTILIZANTES","Kg"],["1599126","MOVER","MATURADOR","Lt"],["1599127","FORMULA (17-00-22)","FERTILIZANTES","Ton"],["1600819","MICROGEO START","FERTILIZANTES","Kg"],["1600789","OXYFERTIL 6030 G","FERTILIZANTES","Ton"],["1602619","SOIL PLEX ACTIVE","FERTILIZANTES","Lt"],["1602622","NEM OUT","FERTILIZANTES","Kg"],["1601131","STAND UP","FERTILIZANTES","Lt"],["1603868","SUPERFOSFATO SIMPLES UHF","FERTILIZANTES","Ton"],["1603892","FORMULA (16-04-20)","FERTILIZANTES","Ton"],["1613567","QRAB GUARD","FERTILIZANTES","Lt"],["1613568","HAVA MIX TR + MN","FERTILIZANTES","Lt"],["1613623","TENSOR MAX","FERTILIZANTES","Lt"],["1614166","CONCENTRAT MN","FERTILIZANTES","Lt"],["1614310","SUPER SIMPLES 00-19-00+80Mic245 (0,4%B+0,4%Cu+0,8%Mn+0,8%Zn","FERTILIZANTES","Ton"],["1626095","ENERGY CANA.","FERTILIZANTES","Lt"],["1626380","PROGIBB","FERTILIZANTES","Kg"],["1627010","ALMAX","FERTILIZANTES","Lt"],["1630953","BRAVE K - GRAN7","FERTILIZANTES","Lt"],["1630954","P30 - GRAN7","FERTILIZANTES","Lt"],["1631022","UP MAX","FERTILIZANTES","Lt"],["1631023","EVO K","FERTILIZANTES","Lt"],["1633690","CALTIMAG + S","FERTILIZANTES","Ton"],["1633969","KIPAGI 2X1 (ADJUVANTE)","FERTILIZANTES","Lt"],["1634458","BOOSTER PRO","FERTILIZANTES","Lt"],["1634464","BRONCO GREEN TR","FERTILIZANTES","Lt"],["1634472","ARRANK","FERTILIZANTES","Lt"],["1634473","REVITA","FERTILIZANTES","Lt"],["1634474","SPEED CANA","FERTILIZANTES","Kg"],["1634475","GROWN","FERTILIZANTES","Lt"],["1634476","AGER BORO","FERTILIZANTES","Lt"],["1634477","GLUTAMIN DOBLE","FERTILIZANTES","Lt"],["1634478","MACROFOL N 400","FERTILIZANTES","Lt"],["1634467","VORAX","FERTILIZANTES","Lt"],["1634468","FAINAL K NEUTRO","FERTILIZANTES","Lt"],["1634469","HORTIPLUS ATIVADOR","FERTILIZANTES","Lt"],["1634544","AIRTRUCK (ADJUVANTE/ANTI DERIVA)","FERTILIZANTES","Lt"],["1634545","WETCIT GOLD (ADJUVANTE)","FERTILIZANTES","Lt"],["1613918","UHF 14-00-18+16,8%S","FERTILIZANTES","Ton"],["1613960","MATURA+","FERTILIZANTES","Lt"],["1614176","SUPER GUN SR","FERTILIZANTES","Lt"],["1614611","MS Mn25 RR","FERTILIZANTES","Kg"],["1614612","MS BORO","FERTILIZANTES","Kg"],["1615120","FORMULA UHF (00.19.00) + MIC 245 (0,4%B+0,4%Cu+0,8%Zn)","FERTILIZANTES","Ton"],["1615203","FORMULA (07-19-17) + 78Kg DE MICRO FC2","FERTILIZANTES","Ton"],["1615569","AMINOCORE BASIC PLUS","FERTILIZANTES","Lt"],["1615570","SUIKER","FERTILIZANTES","Lt"],["1615879","FORMULA (11-24-18)","FERTILIZANTES","Ton"],["1616123","VERDATTO","FERTILIZANTES","Kg"],["1616124","DISPERSE ULTRA","FERTILIZANTES","Lt"],["1617927","HAVA ENERGY","FERTILIZANTES","Lt"],["1617928","CANOPY ETNA","FERTILIZANTES","Kg"],["1618098","SULFATO DE AMONIO GRANULADO","FERTILIZANTES","Ton"],["1619057","ATUMUS TANDER GOLD STAR.","FERTILIZANTES","Lt"],["1619058","YARAVITA NMOL","FERTILIZANTES","Lt"],["1619153","TA 35 (ADJUVANT)","FERTILIZANTES","Lt"],["1619154","ACTION (ADJUVANT)","FERTILIZANTES","Lt"],["1619155","MAXIMUM GOAL (ADJUVANTE)","FERTILIZANTES","Lt"],["1619156","MAXIMUM BULL (ADJUVANTE)","FERTILIZANTES","Lt"],["1621266","FORMULA 10-46-00+1% S+ 0,05% B + 0,1% MN + 0,27% ZN","FERTILIZANTES","Ton"],["1621267","FORMULA UHF 10-46-00+1%S+0,05%B+0,1%Mn+0,27%Zn","FERTILIZANTES","Ton"],["1622301","FORMULA 18-00-09+19%S","FERTILIZANTES","Ton"],["1622302","FORMULA UHF 18-00-09+19","FERTILIZANTES","Ton"],["1622964","FORMULA (13-02-29)","FERTILIZANTES","Ton"],["1622965","FORMULA (13-00-29)","FERTILIZANTES","Ton"],["1623316","FORMULA PRIME N 15-03-19 + 10%S","FERTILIZANTES","Ton"],["1623317","FORMULA 15-03-19+10%S","FERTILIZANTES","Ton"],["1623318","FORMULA 19-04-19 NITROFOSKA HR BA","FERTILIZANTES","Ton"],["1623391","TRANSLOK","FERTILIZANTES","Kg"],["1623393","PHUSION POWER 10.50.00","FERTILIZANTES","Kg"],["1623394","POLYBLEN FORCE 16.04.22","FERTILIZANTES","Kg"],["1623395","POTASHPLUS 00.00.37","FERTILIZANTES","Kg"],["1623884","CALCARIO MIX (70/30)","CORRETIVOS","Ton"],["1624884","VITAKELP","FERTILIZANTES","Lt"],["1624887","SATIS TRIBALANCE","FERTILIZANTES","Lt"],["1624885","SATIS BACURE","FERTILIZANTES","Lt"],["1624888","MAIS CANA NORDESTE","FERTILIZANTES","Lt"],["1624889","EVO MN PRO","FERTILIZANTES","Lt"],["1625019","FORMULA 14-07-22","FERTILIZANTES","Ton"],["1625254","IMPULSE","FERTILIZANTES","Lt"],["1625509","EGIDE.","FERTILIZANTES","Lt"],["1625823","ACQUAMAX.","FERTILIZANTES","Lt"],["1625905","CALCARIO MIX (70/30) ENSACADO.","CORRETIVOS","Ton"],["1626634","YARABASA 09-40-00","FERTILIZANTES","Ton"],["1626663","HAVA SOLE (PO)","FERTILIZANTES","Kg"],["1626664","CANOPY BRIX","FERTILIZANTES","Kg"],["1626672","SATIS VITAPHOL SG","FERTILIZANTES","Kg"],["1626673","SATIS VITAPHOL HF","FERTILIZANTES","Kg"],["1626655","TRIX.","FERTILIZANTES","Lt"],["1627477","TOPMIX EVOLUTION 09-46-00 2CA 1S","FERTILIZANTES","Ton"],["1627528","FORMULA PRIME N 13-02-29+5,8%S","FERTILIZANTES","Ton"],["1627668","SINORGAN 05-12-10.","FERTILIZANTES","Kg"],["1627669","CANOPY DEFENSE.","FERTILIZANTES","Kg"],["1629019","CALCARIO MIX (50/50)","CORRETIVOS","Ton"],["1629976","U10 (ADJUVANTE)","FERTILIZANTES","Lt"],["1629975","TA 35 GOLD BIO (ADJUVANTE)","FERTILIZANTES","Lt"],["1630163","BRONCO","FERTILIZANTES","Lt"],["1630424","PROTEMAX VEGETATIVO - 20L","FERTILIZANTES","Lt"],["1630425","PROTEMAX ATR - 20L","FERTILIZANTES","Lt"],["1630704","YARAVITA MAGTRAC","FERTILIZANTES","Lt"],["1630688","SATIS VITAN","FERTILIZANTES","Lt"],["1630689","SATIS VITAPHOL POWER-K","FERTILIZANTES","Lt"],["1630690","SATIS HUMICBOR","FERTILIZANTES","Lt"],["1631211","FORMULA (13-00-30)","FERTILIZANTES","Ton"],["1633646","CLORETO DE POTASSIO (00-00-60)","FERTILIZANTES","Ton"],["1633883","MB4 PO DE ROCHA + CALCARIO MIX (50/50) (ENSACADO)","CORRETIVOS","Ton"],["1634406","BIOHARD (ADJUVANTE)","FERTILIZANTES","Lt"],["1634407","BIOCOBRE AGRO (ADJUVANTE)","FERTILIZANTES","Lt"],["1634408","BIOKRAFTER (ADJUVANTE)","FERTILIZANTES","Lt"],["1634846","QRAB BOOM AL","FERTILIZANTES","Lt"],["1635621","ENDOMAXX SC","FERTILIZANTES","Lt"],["1635968","LIQ-D (ADJUVANTE)","FERTILIZANTES","Lt"],["1635984","ALGON","FERTILIZANTES","Lt"],["1637000","VITAPHOL CANA +","FERTILIZANTES","Kg"],["1637960","MC 00-20-00 + 8%S + 13%CA","FERTILIZANTES","Ton"],["1638116","BOROTOP","FERTILIZANTES","Lt"],["1638117","BRONCO PROFE","FERTILIZANTES","Lt"],["1638118","ENTTRIO","FERTILIZANTES","Lt"],["1638119","N TOP","FERTILIZANTES","Lt"],["1638120","NUTRICOMPLEX AZUL","FERTILIZANTES","Kg"],["1638121","SALUT","FERTILIZANTES","Lt"],["1638122","SILOX DISSOLV (ADJUVANTE)","FERTILIZANTES","Lt"],["1638123","TOTALE COMO 10 -1","FERTILIZANTES","Lt"],["1638124","TOTALE MN","FERTILIZANTES","Lt"],["1638125","TOTALE ZINCO","FERTILIZANTES","Lt"],["1638126","VITAPHOL DUA NITRO","FERTILIZANTES","Lt"],["1638127","VITAPHOL NK1242","FERTILIZANTES","Lt"],["1638128","VITAPHOL QUELAT-B","FERTILIZANTES","Lt"],["1638129","VK","FERTILIZANTES","Lt"],["1638236","PROTAC (ADJUVANTE)","FERTILIZANTES","Kg"],["1535489","NUTRI CANA","FERTILIZANTES","Kg"],["1535490","SOLUÇÃO NITROGENDA","FERTILIZANTES","Lt"],["1615293","FORMULA UHF (09-19-17) +6,3%S +78 FC2","FERTILIZANTES","Ton"],["1616935","FORMULA (19-09-19)","FERTILIZANTES","Ton"],["1617069","HAVA DENALI","FERTILIZANTES","Lt"],["1617115","BROADACRE CMZ","FERTILIZANTES","Lt"],["1623093","FORMULA PRIME N (12-15-20)","FERTILIZANTES","Ton"],["1623325","FORMULA 19-04-19","FERTILIZANTES","Ton"],["1624845","GRÃ YUKON (ENRIQUECEDOR DE VINHAÇA)","FERTILIZANTES","Kg"],["1624866","IMPLANTA","FERTILIZANTES","Lt"],["1624867","GRAP AMYNO 15","FERTILIZANTES","Lt"],["1624868","GRAP ORGANO TOP","FERTILIZANTES","Lt"],["1625840","MAIS BORO","FERTILIZANTES","Lt"],["1625841","N 390","FERTILIZANTES","Lt"],["1625842","MAIS MIX","FERTILIZANTES","Lt"],["1625843","RECOVER BLACK","FERTILIZANTES","Lt"],["1625844","MAIS MOL","FERTILIZANTES","Lt"],["1627030","EXTRATO PIROLENHOSO","FERTILIZANTES","Lt"],["1627922","MB4 PÓ DE ROCHA + CALCÁRIO MIX (50/50) (GRANEL)","CORRETIVOS","Ton"],["1627930","MEDJAY","FERTILIZANTES","Lt"],["1627931","ROADSTER","FERTILIZANTES","Lt"],["1627932","STURDY","FERTILIZANTES","Lt"],["1627967","ALGEN PO FERTILIZANTE SC 25KG","FERTILIZANTES","Kg"],["1628224","FORMULA PRIME N 13-01-29 +6,8% S","FERTILIZANTES","Ton"],["1628225","FORMULA PRIME N 14-07-22 + 8% S","FERTILIZANTES","Ton"],["1630668","HAVA BRIX","FERTILIZANTES","Lt"],["1636386","FORMULA ET 09-46-00","FERTILIZANTES","Ton"],["1313850","ISCA GRANULADA MIREX","INSETICIDA","Kg"],["1313852","REGENT - 800 WG","INSETICIDA","Kg"],["1313829","ACTARA 250 WG","INSETICIDA","Kg"],["1314059","CURBIX 200 SC 1X20 L","INSETICIDA","Lt"],["1313989","ENGEO PLENO 250 CE","INSETICIDA","Lt"],["1314016","KARATE ZEON - 250 CS","INSETICIDA","Lt"],["1314001","ARRIVO","INSETICIDA","Lt"],["1530386","METOMEX","INSETICIDA","Lt"],["1630030","AQUILA (LT)","FERTILIZANTES","Lt"],["1634932","CETRIX (ETIPROLE 200G/L)","INSETICIDA","Lt"],["1637481","SULTAN","INSETICIDA","Lt"],["1599880","MAXSAN","INSETICIDA","Lt"],["1597400","MAXSAN","INSETICIDA","Kg"],["1597401","DINO","INSETICIDA","Kg"],["1599632","RAINIL","INSETICIDA","Kg"],["1613321","AZIMUT","FUNGICIDA","Lt"],["1616315","ALTACOR","INSETICIDA","Kg"],["1624337","BACILLUS SUBTILIS, B. VELEZENSIS, B. PUMILLUS - (BIOIMPETO)","INSETICIDA","Lt"],["1624338","BACILLUS LICHENIFORMIS - (ALKALICHEN)","INSETICIDA","Lt"],["1624339","ISARIA FUMOSOROSEA - (ORBLANC)","INSETICIDA","Lt"],["1624949","AMPLIGO","INSETICIDA","Lt"],["1625381","DURIVO","INSETICIDA","Lt"],["1625836","LANEX 800WG (FIPRONIL)","INSETICIDA","Kg"],["1626304","CHROMO BACTERIA","INSETICIDA","Lt"],["1627944","REGENT DUO (FIPRONIL 180 G/L ALFA-CIPERMETRINA G/L)","INSETICIDA","Lt"],["1628148","BACILLUS THURINGIENSIS KURSTAKI","INSETICIDA","Lt"],["1628153","BACILLUS MEGATERIUM","INSETICIDA","Lt"],["1628205","DUO FUNGHI PLUS","INSETICIDA","Lt"],["1630046","ENTIGRIS","INSETICIDA","Kg"],["1637899","BACILLUS LICHENIFORMIS - (ALKALICHEN)","INSETICIDA","Lt"],["1314131","PRIORI XTRA","FUNGICIDA","Lt"],["1568977","OCHIMA","FUNGICIDA","Lt"],["1573629","OPERA (FUNGICIDA)","FUNGICIDA","Lt"],["1617796","SURVEY 800 WG (FIPRONIL)","FUNGICIDA","Kg"],["1625824","SEVEN.","FUNGICIDA","Lt"],["1628915","SPORANE (AZOXISTROBINA 200 G/L / CIPROCONAZOL 80 G/L)","FUNGICIDA","Lt"],["1629229","PODERUS (AZOXISTROBINA 200G/L / CIPROCONAZOL 80G/L)","FUNGICIDA","Lt"],["1314066","FRONT","HERBICIDA","Kg"],["1313831","METRIMEX 500","HERBICIDA","Lt"],["1313832","SENCOR","HERBICIDA","Lt"],["1313833","PLATEAU","HERBICIDA","Kg"],["1313834","TEBUTHIURON","HERBICIDA","Lt"],["1313953","AGRAL","HERBICIDA","Lt"],["1313835","VOLCANE MSMA 790","HERBICIDA","Lt"],["1313837","PADRON","HERBICIDA","Lt"],["1313838","SEMPRA","HERBICIDA","Kg"],["1313839","GLIFOSATO 480 SC","HERBICIDA","Lt"],["1313869","GESAPAX 500 SC","HERBICIDA","Lt"],["1313854","GRAMOXONE 200","HERBICIDA","Lt"],["1313840","DONTOR","HERBICIDA","Lt"],["1313842","GOAL BR","HERBICIDA","Lt"],["1313954","PROVENCE - 750 WG","HERBICIDA","Kg"],["1313873","COMBINE","HERBICIDA","Lt"],["1313855","GRAMOCIL","HERBICIDA","Lt"],["1313878","PLENUM","HERBICIDA","Lt"],["1313881","HEXARON W6","HERBICIDA","Lt"],["1313910","ETHREL","MATURADOR","Lt"],["1313930","GALIGAN 240 - CE - 20 L","HERBICIDA","Lt"],["1313884","HERBURON 500","HERBICIDA","Lt"],["1313897","DINAMIC","HERBICIDA","Kg"],["1313920","AMINOL = U46 DFLUID 2.4D","HERBICIDA","Lt"],["1313952","VELPAR K","HERBICIDA","Kg"],["1313958","MODDUS","MATURADOR","Lt"],["1313965","BUTIRON 4X5","HERBICIDA","Lt"],["1313984","CALLISTO","HERBICIDA","Lt"],["1314008","LAVA 800 (10 KG)","HERBICIDA","Kg"],["1314005","TEXAS","HERBICIDA","Lt"],["1314009","AMINOL","HERBICIDA","Lt"],["1314013","JUMP 4X5","HERBICIDA","Kg"],["1314034","DIURON 500 (BELO)","HERBICIDA","Lt"],["1314048","AMINOL 806","HERBICIDA","Lt"],["1314045","ZAPP","HERBICIDA","Lt"],["1314018","BORAL","HERBICIDA","Lt"],["1314022","BROKER","HERBICIDA","Kg"],["1314027","GLYPHOTAL","HERBICIDA","Lt"],["1314003","HERBURON WG 900","HERBICIDA","Kg"],["1314062","FLUMYZIN","HERBICIDA","Kg"],["1314063","DUAL GOLD","HERBICIDA","Lt"],["1314126","FORTALEZA (TEBUTHIURON)","HERBICIDA","Lt"],["1314116","ARTYS 50%","HERBICIDA","Lt"],["1314155","COMET","HERBICIDA","Lt"],["1314163","UNIMARK","HERBICIDA","Lt"],["1314138","MAGNUS (HEXAZINONA 800)","HERBICIDA","Lt"],["1314139","CORONEL (METRIBUZIN 480)","HERBICIDA","Lt"],["1314140","SINGULAR (FIPRONIL 600)","HERBICIDA","Lt"],["1314135","COACT","HERBICIDA","Kg"],["1314165","AGRIFINAL K BD 20L","HERBICIDA","Lt"],["1314161","BIOZYME","HERBICIDA","Lt"],["1314146","PLANADOR","HERBICIDA","Lt"],["1314169","ACTARA 750","INSETICIDA","Lt"],["1314170","AMETRINA","HERBICIDA","Lt"],["1314168","SUMIZYN","HERBICIDA","Kg"],["1314190","2,4D (PURO)","HERBICIDA","Lt"],["1314180","UBYFOL N - 32","HERBICIDA","Lt"],["1314192","SILVERADO","HERBICIDA","Lt"],["1314189","ALBATROZ","INSETICIDA","Kg"],["1385067","GLIOVER","HERBICIDA","Lt"],["1467657","MEGA BR","HERBICIDA","Kg"],["1468846","LUMICA","HERBICIDA","Lt"],["1468847","DEMOLIDOR","HERBICIDA","Lt"],["1536052","AGRIPHOS","HERBICIDA","Lt"],["1539478","TOCHA","HERBICIDA","Lt"],["1539518","DIOX","HERBICIDA","Lt"],["1539546","FLUIL","HERBICIDA","Lt"],["1539795","NUFURON","HERBICIDA","Kg"],["1539796","JACARÉ","HERBICIDA","Lt"],["1539802","2,4D AMINA","HERBICIDA","Lt"],["1540072","KARMEX 4X5","HERBICIDA","Kg"],["1540075","HEXARON WG 4X5","HERBICIDA","Kg"],["1547000","TRUENO","HERBICIDA","Lt"],["1550699","CRUCIAL","HERBICIDA","Lt"],["1554361","FIPRONIL 800 WG","HERBICIDA","Kg"],["1557883","NUTRICHEM KB FORCE 20LT","FERTILIZANTES","Lt"],["1564268","NATIVO","HERBICIDA","Lt"],["1568936","AUREO","MATURADOR","Lt"],["1564267","ALION","HERBICIDA","Lt"],["1568787","RIDOVER 720","HERBICIDA","Kg"],["1577967","ACTARA 750 SG","INSETICIDA","Kg"],["1577142","BELT SC480 12X1L BOT BR","INSETICIDA","Lt"],["1582896","IHAROL GOLD","HERBICIDA","Lt"],["1596116","ATRAZINA","HERBICIDA","Lt"],["1594994","REATOR 360","HERBICIDA","Lt"],["1589582","ARREIO","HERBICIDA","Lt"],["1589539","FACERO SC BB/20L","HERBICIDA","Lt"],["1589541","PRIMOLEO 20L","HERBICIDA","Lt"],["1589540","MEGA BR","HERBICIDA","Lt"],["1593312","PROVENCE TOTAL","HERBICIDA","Lt"],["1597310","ROUNDUP MAIS","HERBICIDA","Lt"],["1597231","TRIFLURALINA GOLD","HERBICIDA","Lt"],["1597229","PICLORAN , SAL TRIETANOLAMINA","HERBICIDA","Lt"],["1599635","MAXIZATO 750 WG","HERBICIDA","Kg"],["1599634","SUNWARD","HERBICIDA","Kg"],["1598080","HERBIZINA 900 WG","HERBICIDA","Kg"],["1598079","ZINO 750 WG","HERBICIDA","Kg"],["1599422","TRILLA","HERBICIDA","Kg"],["1599421","MATTOR","HERBICIDA","Lt"],["1600054","MAGNETO","HERBICIDA","Lt"],["1600161","DIQUAT 200 SL","HERBICIDA","Lt"],["1613198","ZARTAN","HERBICIDA","Kg"],["1613572","TRUPER","HERBICIDA","Lt"],["1615674","SPIKE 4X5","HERBICIDA","Lt"],["1615816","GLADIUM (ETOXISSULFUROM)","HERBICIDA","Lt"],["1615825","CONTAIN (IMAZAPIR)","HERBICIDA","Lt"],["1615920","ALIA (SULFENTRAZONE)","HERBICIDA","Lt"],["1616020","PRECISO XK (GLIFOSATO).","HERBICIDA","Lt"],["1616034","GROVER SC (HEXAZINONA","HERBICIDA","Lt"],["1616035","CALIPEN SC (MESOTRIONA + ATRAZINA)","HERBICIDA","Lt"],["1616396","ACCURATE (METSULFUROM)","HERBICIDA","Kg"],["1617965","TECNUP PREMIUM GLIFOSATO 620","HERBICIDA","Lt"],["1617957","POCCO GLIFOSATO 480 SL","HERBICIDA","Lt"],["1621201","CONCEPT","HERBICIDA","Kg"],["1621203","PROOF (ATRAZINA)","HERBICIDA","Lt"],["1621605","MESOTRIONA CANA NORTOX","HERBICIDA","Lt"],["1622364","TRACTOR (2,4D +PICLORAM)","HERBICIDA","Lt"],["1622401","STATION (PICLORAM 240 G/L)","HERBICIDA","Lt"],["1622593","FLUMYZIN (FLUMIOXAZINA)","HERBICIDA","Lt"],["1622660","VIPER (TEBUTIORON 500)","HERBICIDA","Lt"],["1622751","HEXAZINONA D NORTOX","HERBICIDA","Lt"],["1622794","ENTONE (TEBUTIUROM 800G/KG)","HERBICIDA","Kg"],["1622836","DECORUM (2,4D)","HERBICIDA","Lt"],["1622914","HEBZINA (ATRAZINA 900WG)","HERBICIDA","Lt"],["1622915","MESOPEC (MESOTRIONA 480 G/L)","HERBICIDA","Lt"],["1623713","SUMYZIN 500 (FLUMIOXAZINA)","HERBICIDA","Lt"],["1624773","PONTEIRO (SULFENTRAZONA)","HERBICIDA","Lt"],["1624876","MAUSER (SULFENTRAZONE)","HERBICIDA","Lt"],["1624877","U46 BR (2,4D)","HERBICIDA","Lt"],["1624878","GESAPRIM 500 (ATRAZINA)","HERBICIDA","Lt"],["1624879","FLUMIOXAZIN 500 (FLUMIOXAZINA)","HERBICIDA","Lt"],["1624897","HEXAZINONA D","HERBICIDA","Kg"],["1625293","SUMIMAX (AMETRINA+FLUMIOXAZINA).","HERBICIDA","Lt"],["1625834","PREND-D 806 (2,4D)","HERBICIDA","Lt"],["1625835","SNIPER/HERCULES (FLUROXIPIR + PICLORAM)","HERBICIDA","Lt"],["1631836","2,4D EXEMPLO","HERBICIDA","Lt"],["1632241","MAGMA (FLUMIOXAZINA 500G/L)","HERBICIDA","Lt"],["1637237","ZAPP 720 SG","HERBICIDA","Kg"],["1625853","XEQUE MATE HT 720 G/L (GLIFOSATO)","HERBICIDA","Lt"],["1628916","NINJA (FLUMIOXAZINA 500 G/L)","HERBICIDA","Lt"],["1629005","2,4 D TECNOMYL","HERBICIDA","Lt"],["1628918","DUMPER (TEBUTIUROM 500 G/L)","HERBICIDA","Lt"],["1629877","RAISOR (PICLORAN 240G/L)","HERBICIDA","Lt"],["1629878","HEREU (OXIFLUORFEM 240G/L)","HERBICIDA","Lt"],["1630572","TECNUP SUPER (GLIFOSATO 480g/l)","HERBICIDA","Lt"],["1631732","AZTECA (SULFENTRAZONA 500G/L)","HERBICIDA","Lt"],["1631734","ULTIMATO (ATRAZINA 500G/L)","HERBICIDA","Lt"],["1631735","COMPASS (AMETRINA 500G/L)","HERBICIDA","Lt"],["1632851","DERRETE 600WG (METSULFURON )","HERBICIDA","Kg"],["1632854","FLUROXIPIR P","HERBICIDA","Lt"],["1633809","MESOTRIONE (480G/L) SC PROVENTIS","HERBICIDA","Lt"],["1635580","KOLTAR (OXIFLUORFEM 240G/L)","HERBICIDA","Lt"],["1636609","APRESA (FLUMIOXAZINA 42/L + S-METOLACLORO 840 G/L)","HERBICIDA","Lt"],["1636610","JUMBO BR (SULFENTRAZONA 360 G/KG + TEBUTIROM 450 G/KG)","HERBICIDA","Kg"],["1636611","RITMO (PIROXASULFONA 81 G/L + AMICARBAZONA 429G/L)","HERBICIDA","Lt"],["1636681","MASTERTRIONA (MESOTRIONA 480G/L)","HERBICIDA","Lt"],["1637241","TORBAN (PICLORAM 240 SL )","HERBICIDA","Lt"],["1638188","XEQUE MATE SG 720 G/L (GLIFOSATO)","HERBICIDA","Kg"],["1638382","ADDIT (2,4D 406 g/L + PICLORAM 103g/L)","HERBICIDA","Lt"],["1628917","2,4D TECNOMYL","HERBICIDA","Lt"],["1314044","DIZONE","HERBICIDA","Kg"],["1314046","DINAMIC","HERBICIDA","Kg"],["1615164","TRICLOPIR-F","HERBICIDA","Lt"],["1616791","DISPARO ULTRA (2,4D)","HERBICIDA","Lt"],["1616954","HERBITRIN 500 (ATRAZINA)","HERBICIDA","Lt"],["1631504","ANTERA (ATRAZINA 500G/L)","HERBICIDA","Lt"],["1631505","METRIBUZIN 480 G/L","HERBICIDA","Lt"],["1631717","KAIVANA (CLOMAZONE 360G/L)","HERBICIDA","Lt"],["1637702","BELLUM (MESOTRIONA 480 G/L)","HERBICIDA","Lt"],["1597795","METARRIL WP BIOLOGICO","FUNGICIDA BIOLOGICO","Kg"],["1616316","BEAUVERIA","INSETICIDA BIOLOGICO","Kg"],["1617750","TRICHODERMA SPP","FUNGICIDA BIOLOGICO","Kg"],["1617795","METARHIZIUM ANISOPLIAE","INSETICIDA BIOLOGICO","Lt"],["1624886","SATIS AZOMIL","INSETICIDA BIOLOGICO","Lt"],["1634806","KIT NGS TRICHODERMA H 200C+","INSETICIDA BIOLOGICO","Und"],["1634814","KIT NGS ISARIA F 200C+","INSETICIDA BIOLOGICO","Und"],["1634815","KIT NGS BEAUVERIA BASSIANA 200C+","INSETICIDA BIOLOGICO","Und"],["1634816","KIT NGS METARHIZIUM A 200C+","INSETICIDA BIOLOGICO","Und"],["1634817","KIT NGS CROMOBACTERIA 200C+","INSETICIDA BIOLOGICO","Und"],["1635767","KIT NGS NATURES SOIL 100 C+","INSETICIDA BIOLOGICO","Und"],["1635768","KIT NGS NATURES HYDRO 100 C+","INSETICIDA BIOLOGICO","Und"],["1635769","KIT NGS NATURES NEMA 100 C+","INSETICIDA BIOLOGICO","Und"],["1635770","KIT NGS TRICOH 100 C+","INSETICIDA BIOLOGICO","Und"],["1635771","KIT NGS NATURES NFIX 100 C+","INSETICIDA BIOLOGICO","Und"],["1635781","KIT NGS NATURE'S FUN 100 C+","INSETICIDA BIOLOGICO","Und"],["1613552","TRICHODERMIL","FUNGICIDA BIOLOGICO","Lt"],["1617747","AZOSPIRILLUM BRASILIENSE","FUNGICIDA BIOLOGICO","Lt"],["1617748","BACILLUS ARYABHATTAI","FUNGICIDA BIOLOGICO","Lt"],["1617749","TRICHODERMA SPP","FUNGICIDA BIOLOGICO","Kg"],["1617729","BACILLUS SUBTILIS","FUNGICIDA BIOLOGICO","Kg"],["1617805","METARHIZIUM ANISOPLIAE","FUNGICIDA BIOLOGICO","Lt"],["1618192","METARHIZIUM ANISOPLIAE (OPALA)","INSETICIDA BIOLOGICO","Kg"],["1623496","TRICHODERMA HARZIANUM - TRITOP-H","FUNGICIDA BIOLOGICO","Lt"],["1623499","PSEUDOMONAS FLUORESCENS - PHOSBIOTIC","FUNGICIDA BIOLOGICO","Lt"],["1626302","BACILLUS AMYLOLIQUEFACIENS","FUNGICIDA BIOLOGICO","Lt"],["1626303","BACILLUS PUMILUS","FUNGICIDA BIOLOGICO","Lt"],["1626328","BOMBARDEIRO.","FUNGICIDA BIOLOGICO","Lt"],["1628310","AZA NAT","FUNGICIDA BIOLOGICO","Lt"],["1635818","BIOOLIMPO","FUNGICIDA BIOLOGICO","Kg"],["1635820","BIOMAGNO","FUNGICIDA BIOLOGICO","Lt"],["1635819","BIOASIS","FUNGICIDA BIOLOGICO","Lt"],["1637652","AZOTROP (AZOSPIRILLUM BRASILENSE)","FUNGICIDA BIOLOGICO","Lt"],["1325791","ZAPP-QI","HERBICIDA","Lt"],["1634325","SEMENTE DE CROTALARIA OCHROLEUCA CAT S2 SC 25KG","FERTILIZANTES","Kg"],["1637806","NÃO USAR - METARHIZIUM","INSETICIDA","Lt"],["1637805","NÃO USAR - BEAUVERIA","INSETICIDA","Lt"],["1638488","METARHIZIHUM - TOPBIO","INSETICIDA","Lt"],["1638489","BEAUVERIA - TOPBIO","INSETICIDA","Lt"],["1638490","ISARIA - TOPBIO","INSETICIDA","Lt"],["1638491","METARHIZIUM - USA","INSETICIDA","Lt"],["1638492","BEAUVERIA - USA","INSETICIDA","Lt"],["1638850","ISARIA - USA","INSETICIDA","Lt"],["1637804","TRICHODERMA","FUNGICIDA","Lt"],["1637903","NAO USA - BACILLUS LICHENIFORMIS - (ALKA","FUNGICIDA","Lt"],["1637904","BACILLUS LICHENIFORMIS - (ALKALICHEN) - TOP-BIO","FUNGICIDA","Lt"],["1638493","NGS NATURE´S FUN - AGRINOR","FUNGICIDA","Lt"],["1638494","TRICHODERMA- USA","FUNGICIDA","Lt"],["1638692","BACILLUS LICHENIFORMIS - (ALKALICHEN)","FUNGICIDA","Lt"],["1637905","BACILLUS ARYABHATTAI - AGRINOR","FERTILIZANTES","Lt"],["1637906","NAO USAR - PSEUDOMONAS FLUORESCENS - PHO","FERTILIZANTES","Lt"],["1637907","BACILLUS ARYABHATTAI - TOP-BIO","FERTILIZANTES","Lt"],["1637908","PSEUDOMONAS FLUORESCENS - PHOSBIOTIC - TOP-BIO","FERTILIZANTES","Lt"],["1638691","PSEUDOMONAS FLUORESCENS - PHOSBIOTIC -AG","FERTILIZANTES","Lt"],["1623392","CONCORDE","FERTILIZANTES","Lt"],["1638495","NGS NATURE´S SOIL - AGRINOR","FERTILIZANTES","Lt"],["1638496","NGS NATURE´S HYDRO - AGRINOR","FERTILIZANTES","Lt"],["1638713","NGS NATURE´S NEMA - AGRINOR","FERTILIZANTES","Lt"],["1638309","SPRAY AIR (ADJUVANTE)","FERTILIZANTES","Lt"],["1638310","CNCANA L","FERTILIZANTES","Lt"],["1638311","RETAKE","FERTILIZANTES","Lt"],["1638498","EXTRATO PIROLENHOSO FOLHA","FERTILIZANTES","Lt"],["1313955","CURAVIAL","HERBICIDA","Kg"],["1636590","SPEED FULL - D","FERTILIZANTES","Lt"],["1636591","FLEX MAIS CANA ATR","FERTILIZANTES","Lt"],["1639108","KROMA","FERTILIZANTES","Lt"],["1639109","NP CUAJE","FERTILIZANTES","Lt"],["1639110","PROTAH","FERTILIZANTES","Lt"],["1639229","FORMULA PRIME 10-20-20 + 5,5%S","FERTILIZANTES","Ton"],["1639297","FORMULA 11-20-20","FERTILIZANTES","Ton"],["1637109","MAGNUS (HEXAZINONA 800 g/kg)","HERBICIDA","Kg"],["1638247","SONDA HT (Terbutilazina 500g/L)","HERBICIDA","Lt"],["1638248","YAMATO SC (Piroxasulfona 500G/L)","HERBICIDA","Lt"],["1638746","TECNUP MAX WG (GLIFOSATO 720G)","HERBICIDA","Kg"],["1639020","HEXAZINONA D NORTOX ( HEXAZINONA 132g/KG","HERBICIDA","Kg"],["1639113","RESISCANA","FERTILIZANTES","Lt"],["1639494","HERBURON HL 800 (DIUROM 800 G/L)","HERBICIDA","Lt"],["1639542","FORMULA (16-05-20) ENSACADO","FERTILIZANTES","Ton"],["1639603","FORMULA 34-00-00 + 11%S","FERTILIZANTES","Ton"],["1639604","FORMULA 34-00-00 + 11%S - ENSACADO","FERTILIZANTES","Ton"]],"produtosNovos":[],"equip":[{"nome":"Lubrificantes","mes":[153624.01985922546,71561.74404347134,95813.14873485021,103585.44554339469,119093.98187573138,194559.2146876526,186620.8906346192,186537.55054966614,231240.191962298,215967.17130248097,196003.204975373,93202.28387739678]},{"nome":"Peças","mes":[429986.6140420105,1205741.6243018426,1238374.9485689588,1309600.9353916165,1395406.1116142743,1356848.0535534741,1651675.4916582184,1651014.4825549559,1287863.8207101685,1512886.212944896,1151475.3854150597,506591.5970490513]},{"nome":"Pneus","mes":[19665.200753818062,69542.22500908191,141069.3446622919,500767.34196485253,500302.538034491,435946.5875525929,531652.5603944245,605559.598440411,373284.59859397856,495745.7701074507,525018.4441522673,58173.66921113956]},{"nome":"Serviços De Terceiros","mes":[53296.511216160085,142344.18562990995,114921.12532291246,420340.63494693383,200696.87651158348,217375.54790724075,145346.10598835748,186757.1247785088,171390.96879469274,135660.537647121,81037.82048284903,47755.636280972445]}],"fretistas":[{"nome":"Onibus","verba":false,"qtd":[50.0,75.0,75.0,75.0,77.0,110.0,110.0,110.0,110.0,110.0,110.0,110.0],"unit":[6200.0,6200.0,6200.0,6200.0,6300.0,7200.0,7400.0,7400.0,7900.0,7500.0,7300.0,7300.0],"r2526":8524631.0},{"nome":"Utilitario","verba":false,"qtd":[13.0,13.0,13.0,13.0,13.0,25.0,25.0,25.0,25.0,25.0,25.0,25.0],"unit":[4615.384615384615,4615.384615384615,5000.0,5000.0,5000.0,5600.0,5800.0,5800.0,6400.0,5800.0,5800.0,3600.0],"r2526":1386492.0},{"nome":"Aplicação Drone","verba":false,"qtd":[2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0],"unit":[25000.0,27500.0,27500.0,27500.0,27500.0,27500.0,27500.0,27500.0,27500.0,27500.0,27500.0,27500.0],"r2526":644616.0},{"nome":"Aplicação Aviao*","verba":false,"qtd":[2.0,2.0,2.0,2.0,2.0,2.0,0.0,0.0,0.0,0.0,0.0,0.0],"unit":[125000.0,125000.0,125000.0,275000.0,275000.0,105000.0,0,0,0,0,0,0],"r2526":2142554.0},{"nome":"Colhedora De Cana","verba":false,"qtd":[0.0,0.0,0.0,0.0,0.0,3.0,3.0,3.0,3.0,3.0,3.0,3.0],"unit":[0,0,0,0,0,100000.0,433333.0,433333.0,433333.0,400000.0,333333.0,166666.0],"r2526":3683437.0},{"nome":"Patrol","verba":false,"qtd":[2.0,2.0,2.0,2.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0],"unit":[37677.25,37677.25,37677.25,37677.25,37677.25,37677.25,37677.25,37677.25,37677.25,37677.25,37677.25,37677.25],"r2526":1193087.0},{"nome":"Caçamba","verba":false,"qtd":[0.0,0.0,0.0,0.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0],"unit":[0,0,0,0,19000.0,31000.0,40000.0,0.0,0.0,0.0,0.0,0.0],"r2526":438441.0},{"nome":"Retroescavadeira","verba":false,"qtd":[0.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"unit":[0,0,0,0,16000.0,16000.0,16000.0,16000.0,16000.0,16000.0,16000.0,16000.0],"r2526":179715.0},{"nome":"Esc. Hidraulica","verba":false,"qtd":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"unit":[0,0,0,0,0,0,0,0,0,0,0,0],"r2526":6667.0},{"nome":"Pa Carregadeira","verba":false,"qtd":[0.0,0.0,0.0,0.0,1.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0],"unit":[0,0,0,0,20000.0,10000.0,10000.0,10000.0,10000.0,10000.0,10000.0,10000.0],"r2526":180600.0},{"nome":"Caminhao Prancha","verba":false,"qtd":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"unit":[0,0,0,0,0,0,0,0,0,0,0,0],"r2526":130000.0},{"nome":"Colhedora De Cana (2)","verba":false,"qtd":[0.0,0.0,0.0,0.0,0.0,4.0,4.0,4.0,4.0,4.0,4.0,4.0],"unit":[0,0,0,0,0,123082.68,123082.68,123082.68,123082.68,123082.68,123082.68,123082.68],"r2526":0.0}],"arrend":{"kgAtr":114.09,"atr":[1.1617,1.152,1.1445,1.1428,1.1399,1.25389,1.2551438899999998,1.2802467677999998,1.2930492354779999,1.2283967737041,1.216112805967059,1.2039516779073884],"unidades":[{"nome":"USA","locais":"Mucuripe / Boa Vista / Estreito","parceria":[17790.02,17790.02,17790.02,17790.02,17790.02,17790.02,17790.02,17790.02,17790.02,17790.02,17790.02,17790.02],"arrend":[128.7,128.7,128.7,128.7,128.7,128.7,128.7,128.7,128.7,128.7,128.7,128.7]},{"nome":"CAM","locais":"Boa Esperança","parceria":[10503.08,10503.08,10503.08,10503.08,10503.08,10503.08,10503.08,10503.08,10503.08,10503.08,10503.08,10503.08],"arrend":[330,330,330,330,330,330,330,330,330,330,330,330]}]},"fornecedor":{"atr":[0,0,0,0,0,1.25389,1.2551438899999998,1.2802467677999998,1.2930492354779999,1.2283967737041,1.216112805967059,1.2039516779073884],"kgAtr":[0,0,0,0,0,119.39,125,128,130,125,125,125],"linkArrend":true,"entradaUSA":[0.0,0.0,0.0,0.0,0.0,13138.330366490207,59061.60130405128,64760.50984629796,73847.19855067182,79754.68646155659,22058.816592209678,123.95491793815175],"entradaCAM":[0.0,0.0,0.0,0.0,0.0,9967.009243544297,44805.352713418215,49128.662642019146,56022.01269361311,60503.5552466981,16734.27465615907,94.034765332391],"subUSA":[0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575],"subCAM":[0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575,0.170575]},"aloj":{"somarSafra":false,"lista":[{"nome":"Santa Rosa","unid":"USA","qtd":[0.0,0.0,0.0,0.0,0.0,199.15545653882268,199.15545653882268,199.15545653882268,199.15545653882268,199.15545653882268,199.15545653882268,199.15545653882268],"alim":698.2489799518887,"demais":412.91818115914606,"servicos":[0,0,0,0,0,0,0,0,0,0,0,0],"pessoal":[0,0,0,0,0,0,0,0,0,0,0,0],"diversos":[21726.0498042352,21726.0498042352,21726.0498042352,21726.0498042352,21726.0498042352,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"nome":"Jundiá","unid":"USA","qtd":[0.0,0.0,0.0,0.0,0.0,184.16077958177388,184.16077958177388,184.16077958177388,184.16077958177388,184.16077958177388,184.16077958177388,184.16077958177388],"alim":698.2489799518887,"demais":412.91818115914606,"servicos":[0,0,0,0,0,0,0,0,0,0,0,0],"pessoal":[0,0,0,0,0,0,0,0,0,0,0,0],"diversos":[20090.26686346624,20090.26686346624,20090.26686346624,20090.26686346624,20090.26686346624,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"nome":"Barbaço","unid":"CAM","qtd":[0.0,0.0,0.0,0.0,0.0,25.228600135676892,25.228600135676892,25.228600135676892,25.228600135676892,25.228600135676892,25.228600135676892,25.228600135676892],"alim":698.2489799518887,"demais":412.91818115914606,"servicos":[0,0,0,0,0,0,0,0,0,0,0,0],"pessoal":[0,0,0,0,0,0,0,0,0,0,0,0],"diversos":[2752.2109238920248,2752.2109238920248,2752.2109238920248,2752.2109238920248,2752.2109238920248,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},{"nome":"Serra D'Água","unid":"CAM","qtd":[0.0,0.0,0.0,0.0,0.0,141.45516374372636,141.45516374372636,141.45516374372636,141.45516374372636,141.45516374372636,141.45516374372636,141.45516374372636],"alim":698.2489799518887,"demais":412.91818115914606,"servicos":[0,0,0,0,0,0,0,0,0,0,0,0],"pessoal":[0,0,0,0,0,0,0,0,0,0,0,0],"diversos":[15431.472408406513,15431.472408406513,15431.472408406513,15431.472408406513,15431.472408406513,0.0,0.0,0.0,0.0,0.0,0.0,0.0]}]},"adm":[{"unid":"USA","conta":"Pessoal","mes":[902091.3212,1069592.91083,939470.22764,973945.7346999999,1199483.54265,1374096.68449,1468468.62573,1655910.98314,1377034.31,1326130.2885200002,1153360.96007,1137645.4474000002]},{"unid":"USA","conta":"Serviços","mes":[158572.51127,202744.88864,165466.70784,199255.05411000003,266700.71664,279808.54028,464202.60933,458293.00964,383755.87458,562690.8527599999,636580.64191,341182.85524]},{"unid":"USA","conta":"E.P.I.","mes":[0,0,0,0,0,0,0,0,0,0,0,0]},{"unid":"USA","conta":"Material","mes":[172518.56523,163762.70801,237751.75627,285782.97967000003,986933.96903,462311.24572999997,624295.2727000001,1077029.78959,653586.52593,456426.09456,317189.00038,546814.67319]},{"unid":"USA","conta":"Diversos","mes":[13480.970000000096,23943.5900000001,23519.069999999803,20269.060000000143,17299.15000000011,176163.07000000004,18009.48000000034,17988.49000000007,17455.889999999632,21578.450000000048,16000.590000000164,15990.949999999864]},{"unid":"CAM","conta":"Pessoal","mes":[204178.98462,221505.04546,241728.21122,274153.02439,288955.08439,374339.604,320149.9464,308085.33597,474878.05293999997,286067.61618,269536.06399,264520.79321]},{"unid":"CAM","conta":"Serviços","mes":[23354.920000000002,37697.54467,29486.149680000002,49960.19621,63119.350309999994,48001.062,51234.78099,64500.83573,40572.3788,94027.02846999999,106839.65945,110114.72073]},{"unid":"CAM","conta":"E.P.I.","mes":[0,0,0,0,0,0,0,0,0,0,0,0]},{"unid":"CAM","conta":"Material","mes":[48426.0911,47296.6331,25721.139799999997,49235.9818,300562.9092,169942.90553,119842.3038,249076.75006,172998.26169,144444.7713,72324.78550000001,61973.5462]},{"unid":"CAM","conta":"Diversos","mes":[316.3200000000082,2336.9200000000105,2714.5199999999786,1335.45000000001,62.6499999999996,77960.34999999998,128.4399999999987,1171.4400000000428,157.8999999999196,5904.48000000001,399.99999999999227,220.57999999999532]}],"capex":[],"curvaFornNote":1,"insumosRef":[{"id":"p1","etapa":"Preparo De Solo","classe":"Corretivo","produto":"CALCARIO MIX (70/30)","un":"Ton","grupo":"Corretivos","precoCot":205.0,"precoMed":204.1015,"dose":3.17,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05831621,0.05832],"cod":"1623884","origem":"planilha"},{"id":"p2","etapa":"Plantio","classe":"Micro Nutrientes","produto":"MANTRAC 1,827 3,8%N p/p (69g N/I) 27,4%","un":"Lt","grupo":"Fertilizantes","precoCot":39.62,"precoMed":40.9377,"dose":0.5,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1314147","origem":"planilha"},{"id":"p3","etapa":"Plantio","classe":"Micro Nutrientes","produto":"MANCOZIN","un":"Lt","grupo":"Fertilizantes","precoCot":68.3,"precoMed":68.2997,"dose":0.5,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1521351","origem":"planilha"},{"id":"p4","etapa":"Plantio","classe":"Micro Nutrientes","produto":"YARAVITA MOLYTRAC","un":"Lt","grupo":"Fertilizantes","precoCot":213.83,"precoMed":218.8949,"dose":0.2,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1599965","origem":"planilha"},{"id":"p5","etapa":"Plantio","classe":"Micro Nutrientes","produto":"ZINTRAC 10L COD. P7C23H10T","un":"Lt","grupo":"Fertilizantes","precoCot":45.5,"precoMed":47.1238,"dose":0.2,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1521350","origem":"planilha"},{"id":"p6","etapa":"Plantio","classe":"Micro Nutrientes","produto":"YARAVITA BORTRACY","un":"Lt","grupo":"Fertilizantes","precoCot":27.0,"precoMed":25.0977,"dose":0.7,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1599962","origem":"planilha"},{"id":"p7","etapa":"Plantio","classe":"Micro Nutrientes","produto":"VITAKELP","un":"Lt","grupo":"Fertilizantes","precoCot":90.0,"precoMed":89.634,"dose":0.5,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1624884","origem":"planilha"},{"id":"p8","etapa":"Plantio","classe":"Bioinsumos","produto":"BACILLUS ARYABHATTAI","un":"Lt","grupo":"Fungicidas","precoCot":195.0,"precoMed":358.0,"dose":0.02,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1617748","origem":"planilha"},{"id":"p9","etapa":"Plantio","classe":"Bioinsumos","produto":"PSEUDOMONAS FLUORESCENS - PHOSBIOTIC","un":"Lt","grupo":"Fungicidas","precoCot":188.0,"precoMed":274.0,"dose":0.02,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1623499","origem":"planilha"},{"id":"p10","etapa":"Plantio","classe":"Bioinsumos","produto":"BACILLUS SUBTILIS, B. VELEZENSIS, B. PUMILLUS - (BIOIMPETO)","un":"Lt","grupo":"Inseticidas","precoCot":212.3,"precoMed":232.0,"dose":0.07,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1624337","origem":"planilha"},{"id":"p11","etapa":"Plantio","classe":"Bioinsumos","produto":"BACILLUS LICHENIFORMIS - (ALKALICHEN)","un":"Lt","grupo":"Inseticidas","precoCot":300.0,"precoMed":346.5564,"dose":0.02,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1624338","origem":"planilha"},{"id":"p12","etapa":"Plantio","classe":"Bioinsumos","produto":"AZOTROP (AZOSPIRILLUM BRASILENSE)","un":"Lt","grupo":"Fungicidas","precoCot":31.0,"precoMed":31.0,"dose":0.3,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1637652","origem":"planilha"},{"id":"p13","etapa":"Plantio","classe":"Inseticida/Cupinicida","produto":"FIPRONIL 800 WG","un":"Kg","grupo":"Inseticidas","precoCot":420.0,"precoMed":420.0,"dose":0.25,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1554361","origem":"planilha"},{"id":"p14","etapa":"Plantio","classe":"Adubação de Fundo de Sulco","produto":"TOPMIX EVOLUTION 09-46-00 2CA 1S","un":"Ton","grupo":"Fertilizantes","precoCot":4600.85,"precoMed":4528.5692,"dose":0.35,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669447,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1627477","origem":"planilha"},{"id":"p15","etapa":"Tratos Cana Planta","classe":"Adubação de Cobertura","produto":"FORMULA (13-00-29)","un":"Ton","grupo":"Fertilizantes","precoCot":2491.0,"precoMed":2479.8459,"dose":0.5,"driver":"reforma","cob":1,"areaFixa":null,"fator":[0.0,0.0991659,0.1669447,0.1669447,0.1669407,0.0501,0.05832,0.05832,0.05832,0.05832,0.05832,0.05832],"cod":"1622965","origem":"planilha"},{"id":"p16","etapa":"Tratos Cana Soca","classe":"Pesticidas - Cortador de Soqueira","produto":"ALTACOR","un":"Kg","grupo":"Inseticidas","precoCot":945.4,"precoMed":1038.4748,"dose":0.3,"driver":"cortador","cob":1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1616315","origem":"planilha"},{"id":"p17","etapa":"Tratos Cana Soca","classe":"Micro Nutrientes - Cortador de Soqueira","produto":"MANCOZIN","un":"Lt","grupo":"Fertilizantes","precoCot":68.3,"precoMed":68.2997,"dose":0.5,"driver":"cortador","cob":1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1521351","origem":"planilha"},{"id":"p18","etapa":"Tratos Cana Soca","classe":"Micro Nutrientes - Cortador de Soqueira","produto":"MANTRAC 1,827 3,8%N p/p (69g N/I) 27,4%","un":"Lt","grupo":"Fertilizantes","precoCot":39.62,"precoMed":40.9377,"dose":0.5,"driver":"cortador","cob":1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1314147","origem":"planilha"},{"id":"p19","etapa":"Tratos Cana Soca","classe":"Micro Nutrientes - Cortador de Soqueira","produto":"YARAVITA MOLYTRAC","un":"Lt","grupo":"Fertilizantes","precoCot":213.83,"precoMed":218.8949,"dose":0.1,"driver":"cortador","cob":1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1599965","origem":"planilha"},{"id":"p20","etapa":"Tratos Cana Soca","classe":"Micro Nutrientes - Cortador de Soqueira","produto":"YARAVITA BORTRACY","un":"Lt","grupo":"Fertilizantes","precoCot":27.0,"precoMed":25.0977,"dose":0.7,"driver":"cortador","cob":1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1599962","origem":"planilha"},{"id":"p21","etapa":"Tratos Cana Soca","classe":"Micro Nutrientes - Cortador de Soqueira","produto":"ZINTRAC 10L COD. P7C23H10T","un":"Lt","grupo":"Fertilizantes","precoCot":45.5,"precoMed":47.1238,"dose":0.1,"driver":"cortador","cob":1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1521350","origem":"planilha"},{"id":"p22","etapa":"Tratos Cana Soca","classe":"Micro Nutrientes - Cortador de Soqueira","produto":"VITAKELP","un":"Lt","grupo":"Fertilizantes","precoCot":90.0,"precoMed":89.634,"dose":0.5,"driver":"cortador","cob":1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1624884","origem":"planilha"},{"id":"p23","etapa":"Tratos Cana Soca","classe":"Aplicação de Corretivo","produto":"CALCARIO MIX (70/30)","un":"Ton","grupo":"Corretivos","precoCot":205.0,"precoMed":204.1015,"dose":3.0,"driver":"corretSoca","cob":1,"areaFixa":null,"fator":[0.0,0.0103663,0.01745155,0.01745155,0.01745155,0.13390317,0.13390317,0.13390317,0.13390317,0.13389688,0.13390317,0.13386614],"cod":"1623884","origem":"planilha"},{"id":"p24","etapa":"Tratos Cana Soca","classe":"Adubação Mineral","produto":"FORMULA 14-07-22","un":"Ton","grupo":"Fertilizantes","precoCot":2885.0,"precoMed":2807.471,"dose":0.42,"driver":"fertMineral","cob":1,"areaFixa":null,"fator":[0.06949822,0.00733959,0.00248859,0.00593308,0.01288183,0.0481305,0.15581948,0.16923162,0.14903626,0.15099512,0.09234836,0.13429527],"cod":"1625019","origem":"planilha"},{"id":"p25","etapa":"Tratos Cana Soca","classe":"Área Gotejo","produto":"FORMULA 14-07-22","un":"Ton","grupo":"Fertilizantes","precoCot":2885.0,"precoMed":2807.471,"dose":0.7,"driver":"fixa","cob":1,"areaFixa":166.0,"fator":[0.19965577,0.19965577,0.19965577,0.19965577,0.20137694,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1625019","origem":"planilha"},{"id":"p26","etapa":"Tratos Cana Soca","classe":"Aspersão","produto":"SULFATO DE AMONIO GRANULADO","un":"Ton","grupo":"Fertilizantes","precoCot":1904.28,"precoMed":1871.4779,"dose":0.4,"driver":"fixa","cob":1,"areaFixa":2000.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1618098","origem":"planilha"},{"id":"p27","etapa":"Tratos Cana Soca","classe":"Vinhaça Localizada","produto":"CLORETO DE POTASSIO (00-00-60)","un":"Ton","grupo":"Fertilizantes","precoCot":2670.0,"precoMed":2670.0,"dose":0.05,"driver":"vinhaca","cob":1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1633646","origem":"planilha"},{"id":"p28","etapa":"Tratos Cana Soca","classe":"Vinhaça Localizada","produto":"SULFATO DE AMONIO GRANULADO","un":"Ton","grupo":"Fertilizantes","precoCot":1904.28,"precoMed":1871.4779,"dose":0.4,"driver":"vinhaca","cob":1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1618098","origem":"planilha"},{"id":"p29","etapa":"Tratos Cana Soca","classe":"Vinhaça Localizada","produto":"VITAPHOL CANA+","un":"Kg","grupo":"Fertilizantes","precoCot":22.25,"precoMed":22.25,"dose":4.0,"driver":"vinhaca","cob":1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1637000","origem":"planilha"},{"id":"p30","etapa":"Tratos Cana Soca","classe":"Vinhaça Localizada","produto":"ENGEO PLENO 250 CE","un":"Lt","grupo":"Inseticidas","precoCot":177.07,"precoMed":177.07,"dose":1.5,"driver":"fixa","cob":1,"areaFixa":2000.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1313989","origem":"planilha"},{"id":"p31","etapa":"Tratos Cana Soca","classe":"Vinhaça Localizada","produto":"ALTACOR","un":"Kg","grupo":"Inseticidas","precoCot":945.4,"precoMed":1038.4748,"dose":0.3,"driver":"vinhaca","cob":0.8,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1616315","origem":"planilha"},{"id":"p32","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"SATIS VITAPHOL SG","un":"Kg","grupo":"Fertilizantes","precoCot":20.0,"precoMed":19.1301,"dose":2.0,"driver":"foliar","cob":0.0313,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1626672","origem":"planilha"},{"id":"p33","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"SATIS HUMICBOR","un":"Lt","grupo":"Fertilizantes","precoCot":38.0,"precoMed":32.5207,"dose":1.0,"driver":"foliar","cob":0.0313,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1630690","origem":"planilha"},{"id":"p34","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"STURDY","un":"Lt","grupo":"Fertilizantes","precoCot":43.58,"precoMed":45.637,"dose":1.0,"driver":"foliar","cob":0.0313,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1627932","origem":"planilha"},{"id":"p35","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"SATIS VITAN","un":"Lt","grupo":"Fertilizantes","precoCot":32.0,"precoMed":27.7382,"dose":1.0,"driver":"foliar","cob":0.0313,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1630688","origem":"planilha"},{"id":"p36","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"WETCIT GOLD (ADJUVANTE)","un":"Lt","grupo":"Fertilizantes","precoCot":42.5,"precoMed":42.5,"dose":0.15,"driver":"foliar","cob":0.3125,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634545","origem":"planilha"},{"id":"p37","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"HORTIPLUS ATIVADOR","un":"Lt","grupo":"Fertilizantes","precoCot":24.3,"precoMed":24.3,"dose":0.9,"driver":"foliar","cob":0.3125,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634469","origem":"planilha"},{"id":"p38","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"GLUTAMIN DOBLE","un":"Lt","grupo":"Fertilizantes","precoCot":23.0,"precoMed":23.0,"dose":2.3,"driver":"foliar","cob":0.3125,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634477","origem":"planilha"},{"id":"p39","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"MACROFOL N 400","un":"Lt","grupo":"Fertilizantes","precoCot":11.5,"precoMed":11.5,"dose":2.5,"driver":"foliar","cob":0.3125,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634478","origem":"planilha"},{"id":"p40","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"FAINAL K NEUTRO","un":"Lt","grupo":"Fertilizantes","precoCot":22.0,"precoMed":22.0,"dose":1.4,"driver":"foliar","cob":0.3125,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634468","origem":"planilha"},{"id":"p41","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"AGER BORO","un":"Lt","grupo":"Fertilizantes","precoCot":19.0,"precoMed":19.0,"dose":0.7,"driver":"foliar","cob":0.3125,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634476","origem":"planilha"},{"id":"p42","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"VORAX","un":"Lt","grupo":"Fertilizantes","precoCot":380.0,"precoMed":380.0,"dose":0.05,"driver":"foliar","cob":0.3125,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634467","origem":"planilha"},{"id":"p43","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"AIRTRUCK (ADJUVANTE/ANTI DERIVA)","un":"Lt","grupo":"Fertilizantes","precoCot":38.0,"precoMed":37.9997,"dose":0.05,"driver":"foliar","cob":0.3125,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634544","origem":"planilha"},{"id":"p44","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"GROWN","un":"Lt","grupo":"Fertilizantes","precoCot":10.0,"precoMed":10.0,"dose":4.0,"driver":"foliar","cob":0.0313,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634475","origem":"planilha"},{"id":"p45","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"REVITA","un":"Lt","grupo":"Fertilizantes","precoCot":10.1,"precoMed":10.1,"dose":0.5,"driver":"foliar","cob":0.0313,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634473","origem":"planilha"},{"id":"p46","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"ARRANK","un":"Lt","grupo":"Fertilizantes","precoCot":54.15,"precoMed":54.15,"dose":0.5,"driver":"foliar","cob":0.0313,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634472","origem":"planilha"},{"id":"p47","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"SPEED CANA","un":"Kg","grupo":"Fertilizantes","precoCot":25.15,"precoMed":25.15,"dose":3.0,"driver":"foliar","cob":0.0313,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634474","origem":"planilha"},{"id":"p48","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"BROADACRE BLACK","un":"Lt","grupo":"Fertilizantes","precoCot":100.8,"precoMed":91.9393,"dose":0.4,"driver":"foliar","cob":0.25,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1597307","origem":"planilha"},{"id":"p49","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"CONCENTRAT MN","un":"Lt","grupo":"Fertilizantes","precoCot":39.9,"precoMed":36.3929,"dose":0.3,"driver":"foliar","cob":0.25,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1614166","origem":"planilha"},{"id":"p50","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"BOOSTER PRO","un":"Lt","grupo":"Fertilizantes","precoCot":105.0,"precoMed":105.0,"dose":0.25,"driver":"foliar","cob":0.25,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634458","origem":"planilha"},{"id":"p51","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"BORO SUPER","un":"Lt","grupo":"Fertilizantes","precoCot":27.3,"precoMed":24.9002,"dose":0.5,"driver":"foliar","cob":0.25,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1597306","origem":"planilha"},{"id":"p52","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"NITAMIN","un":"Lt","grupo":"Fertilizantes","precoCot":10.2,"precoMed":9.5771,"dose":1.0,"driver":"foliar","cob":0.25,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1467658","origem":"planilha"},{"id":"p53","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"AMINOCORE BASIC PLUS","un":"Lt","grupo":"Fertilizantes","precoCot":125.0,"precoMed":122.6341,"dose":0.15,"driver":"foliar","cob":0.25,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1615569","origem":"planilha"},{"id":"p54","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"PROGIBB","un":"Kg","grupo":"Fertilizantes","precoCot":4599.82,"precoMed":4529.986,"dose":0.0075,"driver":"foliar","cob":0.25,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1626380","origem":"planilha"},{"id":"p55","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"BRONCO GREEN TR","un":"Lt","grupo":"Fertilizantes","precoCot":7.95,"precoMed":7.95,"dose":8.0,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634464","origem":"planilha"},{"id":"p56","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"QRAB AUX","un":"Lt","grupo":"Fertilizantes","precoCot":49.58,"precoMed":38.86,"dose":1.0,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1596789","origem":"planilha"},{"id":"p57","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"QRAB LIGHT","un":"Lt","grupo":"Fertilizantes","precoCot":34.75,"precoMed":27.57,"dose":0.5,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1596791","origem":"planilha"},{"id":"p58","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"MAXIMUM BULL (ADJUVANTE)","un":"Lt","grupo":"Fertilizantes","precoCot":54.0,"precoMed":17.4593,"dose":0.05,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1619156","origem":"planilha"},{"id":"p59","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"AMINOCORE BASIC PLUS","un":"Lt","grupo":"Fertilizantes","precoCot":125.0,"precoMed":122.6341,"dose":0.15,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1615569","origem":"planilha"},{"id":"p60","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"MANCOZIN","un":"Lt","grupo":"Fertilizantes","precoCot":68.3,"precoMed":68.2997,"dose":0.5,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1521351","origem":"planilha"},{"id":"p61","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"MANTRAC 1,827 3,8%N p/p (69g N/I) 27,4%","un":"Lt","grupo":"Fertilizantes","precoCot":39.62,"precoMed":40.9377,"dose":0.4,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1314147","origem":"planilha"},{"id":"p62","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"YARAVITA MOLYTRAC","un":"Lt","grupo":"Fertilizantes","precoCot":213.83,"precoMed":218.8949,"dose":0.1,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1599965","origem":"planilha"},{"id":"p63","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"ZINTRAC 10L COD. P7C23H10T","un":"Lt","grupo":"Fertilizantes","precoCot":45.5,"precoMed":47.1238,"dose":0.1,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1521350","origem":"planilha"},{"id":"p64","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"YARA VITA BIOTRAC","un":"Lt","grupo":"Fertilizantes","precoCot":80.64,"precoMed":86.1925,"dose":0.5,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1597571","origem":"planilha"},{"id":"p65","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"YARAVITA BORTRACY","un":"Lt","grupo":"Fertilizantes","precoCot":27.0,"precoMed":25.0977,"dose":0.7,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1599962","origem":"planilha"},{"id":"p66","etapa":"Tratos Plant/ Soca","classe":"FOLIAR","produto":"AMINOCORE BASIC PLUS","un":"Lt","grupo":"Fertilizantes","precoCot":125.0,"precoMed":122.6341,"dose":0.15,"driver":"foliar","cob":0.1875,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1615569","origem":"planilha"},{"id":"p67","etapa":"Tratos Plant/ Soca","classe":"AMINOÁCIDO","produto":"AMINOCORE BASIC PLUS","un":"Lt","grupo":"Fertilizantes","precoCot":125.0,"precoMed":122.6341,"dose":0.15,"driver":"brocaGig","cob":0.9,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1615569","origem":"planilha"},{"id":"p68","etapa":"Tratos Plant/ Soca","classe":"AMINOÁCIDO","produto":"PROGIBB","un":"Kg","grupo":"Fertilizantes","precoCot":4599.82,"precoMed":4529.986,"dose":0.0075,"driver":"brocaGig","cob":0.9,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1626380","origem":"planilha"},{"id":"p69","etapa":"Tratos Plant/ Soca","classe":"AMINOÁCIDO","produto":"PROGIBB","un":"Kg","grupo":"Fertilizantes","precoCot":4599.82,"precoMed":4529.986,"dose":0.0075,"driver":"brocaGig","cob":0.1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1626380","origem":"planilha"},{"id":"p70","etapa":"Tratos Plant/ Soca","classe":"AMINOÁCIDO","produto":"AQUILA (LT)","un":"Lt","grupo":"Fertilizantes","precoCot":45.26,"precoMed":40.3325,"dose":0.4,"driver":"brocaGig","cob":0.1,"areaFixa":null,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1630030","origem":"planilha"},{"id":"p71","etapa":"Tratos Plant/ Soca","classe":"INSETICIDA","produto":"ACTARA 750 SG","un":"Kg","grupo":"Inseticidas","precoCot":595.0,"precoMed":595.0,"dose":0.33,"driver":"cigarrinha","cob":0.3958,"areaFixa":null,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1577967","origem":"planilha"},{"id":"p72","etapa":"Tratos Plant/ Soca","classe":"INSETICIDA","produto":"CURBIX 200 SC 1X20 L","un":"Lt","grupo":"Inseticidas","precoCot":90.0,"precoMed":114.9819,"dose":2.0,"driver":"cigarrinha","cob":0.3282,"areaFixa":null,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1314059","origem":"planilha"},{"id":"p73","etapa":"Tratos Plant/ Soca","classe":"INSETICIDA","produto":"CETRIX (ETIPROLE 200G/L)","un":"Lt","grupo":"Inseticidas","precoCot":78.27,"precoMed":78.5211,"dose":2.0,"driver":"cigarrinha","cob":0.196,"areaFixa":null,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1634932","origem":"planilha"},{"id":"p74","etapa":"Tratos Plant/ Soca","classe":"FUNGICIDA","produto":"PRIORI XTRA","un":"Lt","grupo":"Fungicidas","precoCot":140.06,"precoMed":155.0,"dose":0.5,"driver":"fungicida","cob":0.8333,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1314131","origem":"planilha"},{"id":"p75","etapa":"Tratos Plant/ Soca","classe":"FUNGICIDA","produto":"NATIVO","un":"Lt","grupo":"Fungicidas","precoCot":80.0,"precoMed":90.0,"dose":1.0,"driver":"fungicida","cob":0.1667,"areaFixa":null,"fator":[0.33333333,0.33333333,0.33333333,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1564268","origem":"planilha"},{"id":"p76","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"EXTRATO PIROLENHOSO","un":"Lt","grupo":"Maturadores","precoCot":110.0,"precoMed":115.0,"dose":1.0,"driver":"maturador","cob":0.1875,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1627030","origem":"planilha"},{"id":"p77","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"AQUILA (LT)","un":"Lt","grupo":"Maturadores","precoCot":45.26,"precoMed":40.3325,"dose":0.4,"driver":"maturador","cob":0.125,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1630030","origem":"planilha"},{"id":"p78","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"AMINOCORE BASIC PLUS","un":"Lt","grupo":"Maturadores","precoCot":125.0,"precoMed":122.6341,"dose":0.15,"driver":"maturador","cob":0.0625,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1615569","origem":"planilha"},{"id":"p79","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"BRAVE K - GRAN7","un":"Lt","grupo":"Maturadores","precoCot":24.25,"precoMed":24.172,"dose":3.0,"driver":"maturador","cob":0.0625,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1630953","origem":"planilha"},{"id":"p80","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"P30 - GRAN7","un":"Lt","grupo":"Maturadores","precoCot":19.0,"precoMed":18.962,"dose":1.0,"driver":"maturador","cob":0.0625,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1630954","origem":"planilha"},{"id":"p81","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"AMINOCORE BASIC PLUS","un":"Lt","grupo":"Maturadores","precoCot":125.0,"precoMed":122.6341,"dose":0.15,"driver":"maturador","cob":0.0625,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1615569","origem":"planilha"},{"id":"p82","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"YARAVITA BORTRACY","un":"Lt","grupo":"Maturadores","precoCot":27.0,"precoMed":25.0977,"dose":1.0,"driver":"maturador","cob":0.25,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1599962","origem":"planilha"},{"id":"p83","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"YARAVITA FOLICARE SC 25KG","un":"Kg","grupo":"Maturadores","precoCot":16.26,"precoMed":16.2437,"dose":4.0,"driver":"maturador","cob":0.25,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1587209","origem":"planilha"},{"id":"p84","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"YARAVITA MAGTRAC","un":"Lt","grupo":"Maturadores","precoCot":40.0,"precoMed":39.5461,"dose":0.5,"driver":"maturador","cob":0.25,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1630704","origem":"planilha"},{"id":"p85","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"AMINOCORE BASIC PLUS","un":"Lt","grupo":"Maturadores","precoCot":125.0,"precoMed":122.6341,"dose":0.15,"driver":"maturador","cob":0.25,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1615569","origem":"planilha"},{"id":"p86","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"SATIS VITAN","un":"Lt","grupo":"Maturadores","precoCot":32.0,"precoMed":27.7382,"dose":1.0,"driver":"maturador","cob":0.125,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1630688","origem":"planilha"},{"id":"p87","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"SATIS VITAPHOL POWER-K","un":"Lt","grupo":"Maturadores","precoCot":27.0,"precoMed":25.8251,"dose":1.0,"driver":"maturador","cob":0.125,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1630689","origem":"planilha"},{"id":"p88","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"SATIS HUMICBOR","un":"Lt","grupo":"Maturadores","precoCot":38.0,"precoMed":32.5207,"dose":1.0,"driver":"maturador","cob":0.125,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1630690","origem":"planilha"},{"id":"p89","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"SATIS VITAPHOL SG","un":"Kg","grupo":"Maturadores","precoCot":20.0,"precoMed":19.1301,"dose":1.0,"driver":"maturador","cob":0.125,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1626672","origem":"planilha"},{"id":"p90","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"HAVA BRIX","un":"Lt","grupo":"Maturadores","precoCot":17.0,"precoMed":17.082,"dose":4.0,"driver":"maturador","cob":0.125,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1630668","origem":"planilha"},{"id":"p91","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"AQUILA (LT)","un":"Lt","grupo":"Maturadores","precoCot":45.26,"precoMed":40.3325,"dose":0.4,"driver":"maturador","cob":0.125,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1630030","origem":"planilha"},{"id":"p92","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"MAXIMUM BULL (ADJUVANTE)","un":"Lt","grupo":"Maturadores","precoCot":54.0,"precoMed":17.4593,"dose":0.05,"driver":"maturador","cob":0.125,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1619156","origem":"planilha"},{"id":"p93","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"COLHEITAH 20L","un":"Lt","grupo":"Maturadores","precoCot":12.1,"precoMed":17.0989,"dose":5.0,"driver":"maturador","cob":0.25,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1596784","origem":"planilha"},{"id":"p94","etapa":"Tratos Plant/ Soca","classe":"PRÉ-MATURADOR","produto":"AMINOCORE BASIC PLUS","un":"Lt","grupo":"Maturadores","precoCot":125.0,"precoMed":122.6341,"dose":0.15,"driver":"maturador","cob":0.25,"areaFixa":null,"fator":[0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1615569","origem":"planilha"},{"id":"p95","etapa":"Preparo De Solo","classe":"Dessecação Inverno","produto":"CRUCIAL","un":"Lt","grupo":"Herbicidas","precoCot":25.0,"precoMed":25.599,"dose":3.5,"driver":"fixa","cob":1,"areaFixa":3000.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1550699","origem":"planilha"},{"id":"p96","etapa":"Preparo De Solo","classe":"Dessecação Verão","produto":"CRUCIAL","un":"Lt","grupo":"Herbicidas","precoCot":25.0,"precoMed":25.599,"dose":3.5,"driver":"fixa","cob":1,"areaFixa":1000.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1550699","origem":"planilha"},{"id":"p97","etapa":"Tratos Cana Planta","classe":"Pré Emergência - Cana Planta","produto":"ALION","un":"Lt","grupo":"Herbicidas","precoCot":2100.0,"precoMed":2100.2439,"dose":0.15,"driver":"fixa","cob":1,"areaFixa":1950.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1564267","origem":"planilha"},{"id":"p98","etapa":"Tratos Cana Planta","classe":"Pré Emergência - Cana Planta","produto":"SUMIMAX (AMETRINA+FLUMIOXAZINA).","un":"Lt","grupo":"Herbicidas","precoCot":26.75,"precoMed":52.155,"dose":3.0,"driver":"fixa","cob":1,"areaFixa":1950.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1625293","origem":"planilha"},{"id":"p99","etapa":"Tratos Cana Planta","classe":"Pré Emergência - Cana Planta","produto":"AMINOL","un":"Lt","grupo":"Herbicidas","precoCot":17.85,"precoMed":16.9224,"dose":1.0,"driver":"fixa","cob":1,"areaFixa":1900.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1314009","origem":"planilha"},{"id":"p100","etapa":"Tratos Cana Planta","classe":"Pré Emergência - Cana Planta","produto":"BORAL","un":"Lt","grupo":"Herbicidas","precoCot":112.59,"precoMed":110.73,"dose":1.8,"driver":"fixa","cob":1,"areaFixa":2050.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1314018","origem":"planilha"},{"id":"p101","etapa":"Tratos Cana Planta","classe":"Pré Emergência - Cana Planta","produto":"CALLISTO","un":"Lt","grupo":"Herbicidas","precoCot":53.64,"precoMed":53.64,"dose":0.3,"driver":"fixa","cob":1,"areaFixa":2050.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1313984","origem":"planilha"},{"id":"p102","etapa":"Tratos Cana Planta","classe":"Pré Emergência - Cana Planta","produto":"DIURON 500 (BELO)","un":"Lt","grupo":"Herbicidas","precoCot":26.15,"precoMed":36.5046,"dose":2.0,"driver":"fixa","cob":1,"areaFixa":2050.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1314034","origem":"planilha"},{"id":"p103","etapa":"Tratos Cana Planta","classe":"Pré Emergência - Cana Planta","produto":"MAGMA (FLUMIOXAZINA 500G/L)","un":"Lt","grupo":"Herbicidas","precoCot":88.1,"precoMed":98.5158,"dose":0.35,"driver":"fixa","cob":1,"areaFixa":200.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1632241","origem":"planilha"},{"id":"p104","etapa":"Tratos Cana Planta","classe":"Pré Emergência - Cana Planta","produto":"KOLTAR (OXIFLUORFEM 240G/L)","un":"Lt","grupo":"Herbicidas","precoCot":82.8,"precoMed":82.8,"dose":3.0,"driver":"fixa","cob":1,"areaFixa":2050.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1635580","origem":"planilha"},{"id":"p105","etapa":"Tratos Cana Planta","classe":"Pré Emergência - Cana Planta","produto":"HEXARON WG 4X5","un":"Kg","grupo":"Herbicidas","precoCot":39.86,"precoMed":42.5875,"dose":2.5,"driver":"fixa","cob":1,"areaFixa":1200.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1540075","origem":"planilha"},{"id":"p106","etapa":"Tratos Cana Planta","classe":"Pré Emergência - Cana Planta","produto":"REATOR 360","un":"Lt","grupo":"Herbicidas","precoCot":46.94,"precoMed":47.4678,"dose":3.5,"driver":"fixa","cob":1,"areaFixa":300.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1594994","origem":"planilha"},{"id":"p107","etapa":"Tratos Cana Planta","classe":"Pós Emergência - Cana Planta","produto":"METRIBUZIM 480G/L","un":"Lt","grupo":"Herbicidas","precoCot":53.12,"precoMed":53.12,"dose":3.0,"driver":"fixa","cob":1,"areaFixa":1700.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1631505","origem":"planilha"},{"id":"p108","etapa":"Tratos Cana Planta","classe":"Pós Emergência - Cana Planta","produto":"AMINOL","un":"Lt","grupo":"Herbicidas","precoCot":17.85,"precoMed":16.9224,"dose":1.0,"driver":"fixa","cob":1,"areaFixa":3350.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1314009","origem":"planilha"},{"id":"p109","etapa":"Tratos Cana Planta","classe":"Pós Emergência - Cana Planta","produto":"CALLISTO","un":"Lt","grupo":"Herbicidas","precoCot":53.64,"precoMed":53.64,"dose":0.3,"driver":"fixa","cob":1,"areaFixa":3200.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1313984","origem":"planilha"},{"id":"p110","etapa":"Tratos Cana Planta","classe":"Pós Emergência - Cana Planta","produto":"COMBINE","un":"Lt","grupo":"Herbicidas","precoCot":47.18,"precoMed":76.0,"dose":1.5,"driver":"fixa","cob":1,"areaFixa":1500.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1313873","origem":"planilha"},{"id":"p111","etapa":"Tratos Cana Planta","classe":"Pós Emergência - Cana Planta","produto":"DIURON 500 (BELO)","un":"Lt","grupo":"Herbicidas","precoCot":26.15,"precoMed":36.5046,"dose":2.0,"driver":"fixa","cob":1,"areaFixa":1700.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1314034","origem":"planilha"},{"id":"p112","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"ALION","un":"Lt","grupo":"Herbicidas","precoCot":2100.0,"precoMed":2100.2439,"dose":0.15,"driver":"fixa","cob":1,"areaFixa":4600.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1564267","origem":"planilha"},{"id":"p113","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"AMINOL","un":"Lt","grupo":"Herbicidas","precoCot":17.85,"precoMed":16.9224,"dose":1.0,"driver":"fixa","cob":1,"areaFixa":4200.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1314009","origem":"planilha"},{"id":"p114","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"BORAL","un":"Lt","grupo":"Herbicidas","precoCot":112.59,"precoMed":110.73,"dose":1.8,"driver":"fixa","cob":1,"areaFixa":5800.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1314018","origem":"planilha"},{"id":"p115","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"CALLISTO","un":"Lt","grupo":"Herbicidas","precoCot":53.64,"precoMed":53.64,"dose":0.3,"driver":"fixa","cob":1,"areaFixa":600.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1313984","origem":"planilha"},{"id":"p116","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"COMBINE","un":"Lt","grupo":"Herbicidas","precoCot":47.18,"precoMed":76.0,"dose":1.5,"driver":"fixa","cob":1,"areaFixa":18300.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1313873","origem":"planilha"},{"id":"p117","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"DINAMIC","un":"Kg","grupo":"Herbicidas","precoCot":108.0,"precoMed":107.251,"dose":1.5,"driver":"fixa","cob":1,"areaFixa":1500.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1314046","origem":"planilha"},{"id":"p118","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"DIURON 500 (BELO)","un":"Lt","grupo":"Herbicidas","precoCot":26.15,"precoMed":36.5046,"dose":2.0,"driver":"fixa","cob":1,"areaFixa":1000.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1314034","origem":"planilha"},{"id":"p119","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"SUMIMAX (AMETRINA+FLUMIOXAZINA).","un":"Lt","grupo":"Herbicidas","precoCot":26.75,"precoMed":52.155,"dose":0.35,"driver":"fixa","cob":1,"areaFixa":2700.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1625293","origem":"planilha"},{"id":"p120","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"SONDA HT (TERBUTILAZINA 500)","un":"Lt","grupo":"Herbicidas","precoCot":24.0,"precoMed":24.0,"dose":3.0,"driver":"fixa","cob":1,"areaFixa":1025.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"","origem":"planilha"},{"id":"p121","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"HEXARON WG 4X5","un":"Kg","grupo":"Herbicidas","precoCot":39.86,"precoMed":42.5875,"dose":2.5,"driver":"fixa","cob":1,"areaFixa":15350.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1540075","origem":"planilha"},{"id":"p122","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"JUMBO BR (SULFENTRAZONA 360 G/KG + TEBUTIUROM 450 G/KG)","un":"Lt","grupo":"Herbicidas","precoCot":148.22,"precoMed":148.22,"dose":1.8,"driver":"fixa","cob":1,"areaFixa":1000.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1636610","origem":"planilha"},{"id":"p123","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"PLATEAU","un":"Kg","grupo":"Herbicidas","precoCot":937.94,"precoMed":927.4162,"dose":0.18,"driver":"fixa","cob":1,"areaFixa":2500.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1313833","origem":"planilha"},{"id":"p124","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"PROVENCE - 750 WG","un":"Kg","grupo":"Herbicidas","precoCot":840.0,"precoMed":859.3982,"dose":0.15,"driver":"fixa","cob":1,"areaFixa":4650.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1313954","origem":"planilha"},{"id":"p125","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"YAMATOR (PIROXASULFONA 500)","un":"Lt","grupo":"Herbicidas","precoCot":600.0,"precoMed":600.0,"dose":0.4,"driver":"fixa","cob":1,"areaFixa":1025.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"","origem":"planilha"},{"id":"p126","etapa":"Tratos Cana Soca","classe":"Pré Emergência - Soca","produto":"SUMIMAX (AMETRINA+FLUMIOXAZINA).","un":"Lt","grupo":"Herbicidas","precoCot":26.75,"precoMed":52.155,"dose":4.0,"driver":"fixa","cob":1,"areaFixa":2500.0,"fator":[0.2,0.2,0.2,0.2,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"cod":"1625293","origem":"planilha"},{"id":"p127","etapa":"Tratos Cana Soca","classe":"Pós Emergência - Cana Soca","produto":"SUMIMAX (AMETRINA+FLUMIOXAZINA).","un":"Lt","grupo":"Herbicidas","precoCot":26.75,"precoMed":52.155,"dose":3.0,"driver":"fixa","cob":1,"areaFixa":2000.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1625293","origem":"planilha"},{"id":"p128","etapa":"Tratos Cana Soca","classe":"Pós Emergência - Cana Soca","produto":"AMINOL","un":"Lt","grupo":"Herbicidas","precoCot":17.85,"precoMed":16.9224,"dose":1.0,"driver":"fixa","cob":1,"areaFixa":8300.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1314009","origem":"planilha"},{"id":"p129","etapa":"Tratos Cana Soca","classe":"Pós Emergência - Cana Soca","produto":"CALLISTO","un":"Lt","grupo":"Herbicidas","precoCot":53.64,"precoMed":53.64,"dose":0.3,"driver":"fixa","cob":1,"areaFixa":9000.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1313984","origem":"planilha"},{"id":"p130","etapa":"Tratos Cana Soca","classe":"Pós Emergência - Cana Soca","produto":"DIURON 500 (BELO)","un":"Lt","grupo":"Herbicidas","precoCot":26.15,"precoMed":36.5046,"dose":2.0,"driver":"fixa","cob":1,"areaFixa":1000.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1314034","origem":"planilha"},{"id":"p131","etapa":"Tratos Cana Soca","classe":"Pós Emergência - Cana Soca","produto":"SENCOR","un":"Lt","grupo":"Herbicidas","precoCot":70.0,"precoMed":70.0,"dose":2.0,"driver":"fixa","cob":1,"areaFixa":7000.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1313832","origem":"planilha"},{"id":"p132","etapa":"Tratos Cana Soca","classe":"Catação - Verão - Cana Soca","produto":"NUFURON","un":"Kg","grupo":"Herbicidas","precoCot":270.0,"precoMed":312.9291,"dose":0.05,"driver":"fixa","cob":1,"areaFixa":3400.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1539795","origem":"planilha"},{"id":"p133","etapa":"Tratos Cana Soca","classe":"Catação - Verão - Cana Soca","produto":"MAGMA (FLUMIOXAZINA 500G/L)","un":"Lt","grupo":"Herbicidas","precoCot":88.1,"precoMed":98.5158,"dose":0.35,"driver":"fixa","cob":1,"areaFixa":1300.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1632241","origem":"planilha"},{"id":"p134","etapa":"Tratos Cana Soca","classe":"Catação - Verão - Cana Soca","produto":"CRUCIAL","un":"Lt","grupo":"Herbicidas","precoCot":25.0,"precoMed":25.599,"dose":3.5,"driver":"fixa","cob":1,"areaFixa":5000.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1550699","origem":"planilha"},{"id":"p135","etapa":"Tratos Cana Soca","classe":"Catação - Verão - Cana Soca","produto":"HEXARON WG 4X5","un":"Kg","grupo":"Herbicidas","precoCot":39.86,"precoMed":42.5875,"dose":2.5,"driver":"fixa","cob":1,"areaFixa":1100.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1540075","origem":"planilha"},{"id":"p136","etapa":"Tratos Cana Soca","classe":"Catação - Verão - Cana Soca","produto":"PADRON","un":"Lt","grupo":"Herbicidas","precoCot":44.05,"precoMed":119.0,"dose":1.0,"driver":"fixa","cob":1,"areaFixa":800.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1313837","origem":"planilha"},{"id":"p137","etapa":"Tratos Cana Soca","classe":"Catação - Verão - Cana Soca","produto":"TRUPER","un":"Lt","grupo":"Herbicidas","precoCot":82.58,"precoMed":70.5591,"dose":1.5,"driver":"fixa","cob":1,"areaFixa":2400.0,"fator":[0.0,0.0,0.0,0.0,0.0,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714,0.14285714],"cod":"1613572","origem":"planilha"}],"capexRef":[{"desc":"Colhedora","aplic":"Colheita Mecanizada","natureza":"Colheita Mecanizada","mes":4,"qtd":4.0,"unit":2600000.0,"incluir":false,"obs":"alugado (nota da planilha: \"alugou 4 máquinas\")","id":"cx1","unid":"USA"},{"desc":"Trator","aplic":"Colheita Mecanizada","natureza":"Colheita Mecanizada","mes":4,"qtd":6.0,"unit":800000.0,"incluir":false,"obs":"alugado (nota da planilha: \"alugou 4 máquinas\")","id":"cx2","unid":"USA"},{"desc":"Transbordo","aplic":"Colheita Mecanizada","natureza":"Colheita Mecanizada","mes":3,"qtd":5.0,"unit":90000.0,"incluir":true,"obs":"","id":"cx3","unid":"USA"},{"desc":"Cavalo mecânico","aplic":"Transporte de cana","natureza":"Colheita Mecanizada","mes":3,"qtd":4.0,"unit":380000.0,"incluir":true,"obs":"","id":"cx4","unid":"USA"},{"desc":"Prancha","aplic":"Prancha","natureza":"Colheita Mecanizada","mes":3,"qtd":1.0,"unit":380000.0,"incluir":true,"obs":"","id":"cx5","unid":"USA"},{"desc":"Semi-reboque","aplic":"Transporte de cana","natureza":"Colheita Mecanizada","mes":3,"qtd":9.0,"unit":50000.0,"incluir":true,"obs":"","id":"cx6","unid":"USA"},{"desc":"Reboque 4 eixos","aplic":"Transporte de cana","natureza":"Colheita Mecanizada","mes":3,"qtd":5.0,"unit":60000.0,"incluir":true,"obs":"","id":"cx7","unid":"USA"},{"desc":"Prancha","aplic":"transporte de equip.","natureza":"Serviços Auxiliares","mes":3,"qtd":1.0,"unit":320000.0,"incluir":true,"obs":"","id":"cx8","unid":"USA"},{"desc":"Caminhão 3/4","aplic":"Drone","natureza":"Tratos Culturais","mes":3,"qtd":1.0,"unit":280000.0,"incluir":true,"obs":"","id":"cx9","unid":"USA"},{"desc":"Moto","aplic":"Agrícola","natureza":"Adm Agrícola","mes":4,"qtd":5.0,"unit":26000.0,"incluir":true,"obs":"","id":"cx10","unid":"USA"},{"desc":"Caminhote 4x4","aplic":"Substituir Pajero TR4","natureza":"Adm Agrícola","mes":4,"qtd":1.0,"unit":160000.0,"incluir":true,"obs":"","id":"cx11","unid":"USA"},{"desc":"Baú","aplic":"Oficina Volante","natureza":"Oficina","mes":4,"qtd":1.0,"unit":80000.0,"incluir":true,"obs":"","id":"cx12","unid":"USA"},{"desc":"Drone","aplic":"Drone","natureza":"Tratos Culturais","mes":4,"qtd":1.0,"unit":40000.0,"incluir":true,"obs":"","id":"cx13","unid":"USA"},{"desc":"Tanque","aplic":"Transporte de vinhaça","natureza":"Fertirrigação","mes":4,"qtd":3.0,"unit":80000.0,"incluir":true,"obs":"","id":"cx14","unid":"USA"},{"desc":"Drone","aplic":"Aplicação herbicida","natureza":"Tratos Culturais","mes":4,"qtd":2.0,"unit":110000.0,"incluir":true,"obs":"","id":"cx15","unid":"USA"},{"desc":"Terminal Comboio","aplic":"Caminhão Comboio (abastecimento)","natureza":"Posto","mes":4,"qtd":4.0,"unit":40000.0,"incluir":true,"obs":"","id":"cx16","unid":"USA"},{"desc":"Gerador","aplic":"Drone","natureza":"Tratos Culturais","mes":4,"qtd":1.0,"unit":20000.0,"incluir":true,"obs":"","id":"cx17","unid":"USA"},{"desc":"Oficina volante","aplic":"Oficina volante","natureza":"Oficina","mes":4,"qtd":1.0,"unit":20000.0,"incluir":true,"obs":"","id":"cx18","unid":"USA"},{"desc":"Motor bomba","aplic":"Irrigação","natureza":"Irrigação","mes":4,"qtd":4.0,"unit":180000.0,"incluir":true,"obs":"","id":"cx19","unid":"USA"},{"desc":"Carretel de 140","aplic":"Irrigação","natureza":"Irrigação","mes":4,"qtd":4.0,"unit":190000.0,"incluir":true,"obs":"","id":"cx20","unid":"USA"},{"desc":"Tubos de irrigação (Kit Completo)","aplic":"Irrigação","natureza":"Irrigação","mes":4,"qtd":4000.0,"unit":600.0,"incluir":true,"obs":"","id":"cx21","unid":"USA"},{"desc":"2º Etapa Projeto Irrigação (850ha)","aplic":"Camorim","natureza":"Irrigação","mes":4,"qtd":1.0,"unit":6000000.0,"incluir":true,"obs":"","id":"cx22","unid":"USA"},{"desc":"Projeto Gotejamento","aplic":"Santa Rosa II","natureza":"Irrigação","mes":4,"qtd":1,"unit":5400000.0,"incluir":true,"obs":"","id":"cx23","unid":"USA"},{"desc":"Tanque de concreto","aplic":"Tanque de Vinhaça","natureza":"Fertirrigação","mes":4,"qtd":1.0,"unit":250000.0,"incluir":true,"obs":"","id":"cx24","unid":"USA"},{"desc":"Eletrobomba 100cv","aplic":"Projeto Irrigação Camaragibe (400ha)","natureza":"Irrigação","mes":4,"qtd":1.0,"unit":108000.0,"incluir":true,"obs":"","id":"cx25","unid":"CAM"},{"desc":"Eletrobomba 200cv","aplic":"Projeto Irrigação Camaragibe (400ha)","natureza":"Irrigação","mes":4,"qtd":1.0,"unit":200000.0,"incluir":true,"obs":"","id":"cx26","unid":"CAM"},{"desc":"Carretel de 140","aplic":"Projeto Irrigação Camaragibe (400ha)","natureza":"Irrigação","mes":4,"qtd":3.0,"unit":190000.0,"incluir":true,"obs":"","id":"cx27","unid":"CAM"},{"desc":"Transformador de 13,8 x 380v de 112,5 KVA","aplic":"Projeto Irrigação Camaragibe (400ha)","natureza":"Irrigação","mes":4,"qtd":1.0,"unit":5000.0,"incluir":true,"obs":"","id":"cx28","unid":"CAM"},{"desc":"Transformador de 13,8 x 380v de 225 KVA","aplic":"Projeto Irrigação Camaragibe (400ha)","natureza":"Irrigação","mes":4,"qtd":1.0,"unit":8000.0,"incluir":true,"obs":"","id":"cx29","unid":"CAM"},{"desc":"Cabos elétricos para ligação (m)","aplic":"Projeto Irrigação Camaragibe (400ha)","natureza":"Irrigação","mes":4,"qtd":30.0,"unit":500.0,"incluir":true,"obs":"","id":"cx30","unid":"CAM"},{"desc":"Rede elétrica de alta tensão 13,8v (Km)","aplic":"Projeto Irrigação Camaragibe (400ha)","natureza":"Irrigação","mes":4,"qtd":1.5,"unit":100000.0,"incluir":true,"obs":"","id":"cx31","unid":"CAM"}],"capexCad":[]}</script>
+<script>
+"use strict";
+const BASE=JSON.parse(document.getElementById('base').textContent);
+const MESES=['Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez','Jan','Fev','Mar'];
+const ES=[0,1,2,3,4], SF=[5,6,7,8,9,10,11];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const fR=v=>Math.round(v).toLocaleString('pt-BR');
+const fD=(v,d=2)=>(+v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fMi=v=>{const a=Math.abs(v);return a>=1e6?fD(v/1e6,1)+' mi':a>=1e3?fD(v/1e3,0)+' mil':fR(v)};
+const fP=v=>isFinite(v)?(v>0?'+':'')+fD(v*100,1)+'%':'—';
+const parseN=s=>{s=String(s).trim().replace(/\s/g,'').replace(/^R\$/,'');if(s==='')return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isFinite(v)?v:0};
+
+let S=clone(BASE);           // estado atual
+let cenarios={};             // id -> {nome, atualizado, state}
+let cenAtual='planilha';
+let dirty=false;
+let compararCom='';
+let incluirForn=true; // a cana de fornecedor sempre entra no total do orçamento; o custo da cana própria é mostrado à parte
+let filtroIns={etapa:'',grupo:'',q:''};
+
+/* ---------- MOTOR DE CÁLCULO ---------- */
+function derivar(P){
+  const d={};
+  d.reforma=P.refInv+P.refVer;
+  d.mudaInv=P.tch?P.refInv*P.doseInv/P.tch:0;
+  d.mudaVer=P.tch?P.refVer*P.doseVer/P.tch:0;
+  d.muda=d.mudaInv+d.mudaVer;
+  d.moagem=P.areaColhivel-d.muda;
+  d.canaPropria=d.moagem*P.tch;
+  d.canaTotal=d.canaPropria+P.fornecedorT;
+  d.canaManual=d.canaPropria*P.pManual;
+  d.canaMec=d.canaPropria*(1-P.pManual);
+  d.soca=d.moagem+d.muda-d.reforma;
+  d.fertMineral=d.soca-(P.areas.fertirrig||0);
+  d.colhivelCalc=P.areaTotal-P.naoColhe-d.reforma;
+  d.taxaReforma=P.areaTotal?d.reforma/P.areaTotal:0;
+  return d;
+}
+const DRIVERS={reforma:'Área de reforma (inverno + verão)',soca:'Área de soca',fertMineral:'Fertilizante mineral (soca − fertirrigação)',fixa:'Área fixa digitada'};
+function driverLabel(k){return DRIVERS[k]||BASE.areaLabels[k]||k}
+function driverArea(k,P,d){if(k==='reforma')return d.reforma;if(k==='soca')return d.soca;if(k==='fertMineral')return d.fertMineral;return P.areas[k]||0}
+function calcInsumo(x,P,d,base){
+  const area=x.driver==='fixa'?(x.areaFixa||0):driverArea(x.driver,P,d)*x.cob;
+  const preco=base==='med'?x.precoMed:x.precoCot;
+  const qtd=x.dose*area;
+  const mes=x.fator.map(f=>preco*qtd*f);
+  return {area,preco,qtd,mes,total:sum(mes),curva:sum(x.fator)};
+}
+const GRUPOS_INS=['Herbicidas','Inseticidas','Fungicidas','Fertilizantes','Corretivos','Maturadores'];
+const LINHAS=[
+ {k:'SALARIOS',nome:'Salários'},
+ {k:'INSUMOS',nome:'Insumos',filhos:GRUPOS_INS},
+ {k:'FORNECEDOR DE CANA',nome:'Cana de fornecedor',id:'forn'},
+ {k:'ARREND / PARCERIA',nome:'Arrendamento / parceria',id:'arrend'},
+ {k:'COMBUSTIVEL',nome:'Combustível'},
+ {k:'EQUIPAMENTOS AGRICOLAS',nome:'Equipamentos agrícolas',id:'equip'},
+ {k:'FRETISTAS',nome:'Fretistas',id:'fret'},
+ {k:'ALOJAMENTOS',nome:'Alojamentos',id:'aloj'},
+ {k:'ADM AGRICOLA',nome:'ADM agrícola',id:'adm'},
+];
+const CORES={'SALARIOS':'#1A6B3C','INSUMOS':'#A8C93A','FORNECEDOR DE CANA':'#7E9C86','ARREND / PARCERIA':'#0E2E1F','COMBUSTIVEL':'#C98A0B','EQUIPAMENTOS AGRICOLAS':'#4F7A93','FRETISTAS':'#8DB596','ALOJAMENTOS':'#A3704F','ADM AGRICOLA':'#C7B07A'};
+
+function calcular(st){
+  const P=st.premissas,d=derivar(P);
+  const ins=st.insumos.map(x=>Object.assign({x},calcInsumo(x,P,d,st.precoBase)));
+  const g={};
+  const z=()=>Array(12).fill(0);
+  GRUPOS_INS.forEach(k=>g[k]=z());
+  ins.forEach(r=>r.mes.forEach((v,m)=>g[r.x.grupo][m]+=v));
+  g.INSUMOS=z();GRUPOS_INS.forEach(k=>g[k].forEach((v,m)=>g.INSUMOS[m]+=v));
+  const pes=st.pessoal.map(p=>p.hc.map((h,m)=>h*p.custo[m]+p.ajuste[m]));
+  g.SALARIOS=z();pes.forEach(a=>a.forEach((v,m)=>g.SALARIOS[m]+=v));
+  const comb=st.combustivel.map(c=>c.litros.map((l,m)=>l*c.preco[m]));
+  g.COMBUSTIVEL=z();comb.forEach(a=>a.forEach((v,m)=>g.COMBUSTIVEL[m]+=v));
+  const somaLinhas=ls=>{const t=z();ls.forEach(l=>l.mes.forEach((v,m)=>t[m]+=v));return t};
+  g['EQUIPAMENTOS AGRICOLAS']=somaLinhas(st.equip);
+  const fret=st.fretistas.map(f=>f.qtd.map((q,m)=>q*f.unit[m]));
+  g.FRETISTAS=z();fret.forEach(a=>a.forEach((v,m)=>g.FRETISTAS[m]+=v));
+  const Ar=st.arrend,precoCana=Ar.atr.map(a=>a*Ar.kgAtr);
+  const arrU=Ar.unidades.map(u=>({p:u.parceria.map((t,m)=>t*precoCana[m]),a:u.arrend.map((t,m)=>t*precoCana[m])}));
+  g['ARREND / PARCERIA']=z();arrU.forEach(o=>{o.p.forEach((v,m)=>g['ARREND / PARCERIA'][m]+=v+o.a[m])});
+  const Fo=st.fornecedor,T=st.premissas.fornecedorT;
+  const fornTU=Fo.entradaUSA.slice(),fornTC=Fo.entradaCAM.slice();
+  const fornAtr=Fo.linkArrend?st.arrend.atr:Fo.atr;
+  const fornPrecoT=fornAtr.map((a,m)=>a*Fo.kgAtr[m]);
+  const fornT=fornTU.map((v,m)=>v+fornTC[m]);
+  const fornBruto=fornT.map((t,m)=>t*fornPrecoT[m]);
+  const fornBU=fornTU.map((t,m)=>t*fornPrecoT[m]),fornBC=fornTC.map((t,m)=>t*fornPrecoT[m]);
+  const fornSU=fornBU.map((v,m)=>v*Fo.subUSA[m]),fornSC=fornBC.map((v,m)=>v*Fo.subCAM[m]);
+  const fornSub=fornSU.map((v,m)=>v+fornSC[m]);
+  g['FORNECEDOR DE CANA']=fornBruto.map((v,m)=>v+fornSub[m]);
+  const A=st.aloj;
+  const alojL=A.lista.map(a=>{const al=a.qtd.map(q=>q*a.alim),de=a.qtd.map(q=>q*a.demais);return {al,de,tot:al.map((v,m)=>v+de[m]+a.servicos[m]+a.pessoal[m]+a.diversos[m])}});
+  const alojBruto=z();alojL.forEach(o=>o.tot.forEach((v,m)=>alojBruto[m]+=v));
+  g.ALOJAMENTOS=alojBruto.map((v,m)=>m>=5&&!A.somarSafra?0:v);
+  g['ADM AGRICOLA']=somaLinhas(st.adm);
+  g.CAPEX=z();st.capex.forEach(c=>{if(c.incluir)g.CAPEX[c.mes]+=c.qtd*c.unit});
+  var extra={fornTU,fornTC,fornBU,fornBC,fornSU,fornSC,fornAtr,fornPrecoT,arrU,precoCana,fret,fornT,fornBruto,fornSub,alojBruto,alojL};
+  const somar=(incl)=>{const t=z();LINHAS.forEach(L=>{if(L.k==='FORNECEDOR DE CANA'&&!incl)return;g[L.k].forEach((v,m)=>t[m]+=v)});return t};
+  g.TOTAL=somar(incluirForn);
+  g.TOTAL_SEM_FORN=somar(false);
+  g.TOTAL_CAPEX=g.TOTAL.map((v,m)=>v+g.CAPEX[m]);
+  // escopo histórico: Salários+Insumos+Fornecedor+Arrend+Combustível+Equip+Fretistas
+  const escopo=['SALARIOS','INSUMOS','FORNECEDOR DE CANA','ARREND / PARCERIA','COMBUSTIVEL','EQUIPAMENTOS AGRICOLAS','FRETISTAS'];
+  g.COMPARAVEL=z();escopo.forEach(k=>g[k].forEach((v,m)=>g.COMPARAVEL[m]+=v));
+  return Object.assign({P,d,ins,g,pes,comb},extra);
+}
+
+/* ---------- ALERTAS ---------- */
+function alertas(st,R){
+  const A=[],P=st.premissas,d=R.d;
+  const dif=P.areaColhivel-d.colhivelCalc;
+  if(Math.abs(dif)>1) A.push({n:'al',t:'Área colhível digitada diferente da área calculada',m:`A planilha usa ${fR(P.areaColhivel)} ha fixos na fórmula da área de moagem. Área total − não colhe − reforma dá ${fR(d.colhivelCalc)} ha (diferença de ${fR(dif)} ha, cerca de ${fMi(dif*P.tch)} t de cana).`});
+  const fix=st.insumos.filter(x=>x.driver==='fixa');
+  const rfix=R.ins.filter(r=>r.x.driver==='fixa');
+  if(fix.length) A.push({n:'al',t:`${fix.length} insumos com área digitada, sem ligação com as premissas`,m:`Somam ${fMi(sum(rfix.map(r=>r.total)))}, a maioria herbicidas. Se a área de reforma ou de soca mudar, essas linhas não acompanham. Na aba Insumos dá para ligar cada uma a uma área.`});
+  const torto=R.ins.filter(r=>Math.abs(r.curva-1)>0.002&&r.total>0);
+  if(torto.length) A.push({n:'al',t:`${torto.length} insumos com distribuição mensal que não fecha 100%`,m:`Herdado da planilha: a soma das áreas mensais difere da área anual (ex.: soca 28.540 ha nos meses × 28.583 ha no ano). Impacto atual: ${fMi(sum(torto.map(r=>r.preco*r.qtd*(1-r.curva))))} a menos no total.`});
+  const gap=st.insumos.filter(x=>x.precoMed&&x.precoCot&&Math.abs(x.precoCot/x.precoMed-1)>0.3);
+  if(gap.length) A.push({n:'al',t:`${gap.length} produtos com cotação mais de 30% distante da média 25/26`,m:'Ex.: '+gap.slice(0,4).map(x=>`${x.produto} (cotação ${fD(x.precoCot)} × média ${fD(x.precoMed)})`).join('; ')+'. Confira antes de fechar o orçamento.'});
+  if(!st.aloj.somarSafra){const v=sum(SF.map(m=>R.alojBruto[m]));if(v>0)A.push({n:'al',t:'Alojamento da safra fora do orçamento',m:`A aba Alojam calcula ${fMi(v)} de alimentação e diversos na safra (alojados × R$ por cortador), mas o Resumo só soma abril a agosto. Ligue "Somar os meses de safra" na aba Alojamentos para incluir.`})}
+  {const ex=st.capex.filter(c=>!c.incluir);if(ex.length)A.push({n:'al',t:`${ex.length} itens de investimento fora do orçamento`,m:ex.map(c=>`${c.desc} (R$ ${fMi(c.qtd*c.unit)})`).join('; ')+'. Itens desmarcados ficam fora do total. Na planilha, colhedoras e tratores foram desmarcados porque foram alugados.'})}
+  {const F=st.fornecedor,sal=st.premissas.fornecedorT-sum(F.entradaUSA)-sum(F.entradaCAM);if(Math.abs(sal)>0.5)A.push({n:'cr',t:'Entrada de cana de terceiros não fecha com as premissas',m:`Faltam ${fR(sal)} t para fechar as ${fR(st.premissas.fornecedorT)} t de cana de fornecedor. Ajuste os meses na aba Cana de fornecedor ou use "Distribuir o saldo".`})}
+  A.push({n:'al',t:'Referência 25/26 com escopo diferente',m:'O total de 25/26 da planilha não inclui alojamento, ADM agrícola nem equipamentos agrícolas. A linha "Total comparável com 25/26" soma os mesmos grupos nos dois anos, exceto equipamentos, que não têm valor em 25/26; por isso a variação nessa linha fica inflada.'});
+  const r=st.pessoal[0];if(r.hcReal){const pk=Math.max(...r.hc),pr=Math.max(...r.hcReal);if(pr>pk*1.05)A.push({n:'al',t:'Folha rural pressupõe ganho de produtividade',m:`Pico de ${fR(pk)} pessoas contra ${fR(pr)} realizadas em 25/26 (${fP(pk/pr-1)}). Se o quadro real repetir 25/26, o custo sobe cerca de ${fMi(sum(r.hcReal.map((h,m)=>Math.max(0,h-r.hc[m])*r.custo[m])))}.`})}
+  return A;
+}
+
+/* ---------- RENDER ---------- */
+let R=null;
+function render(){
+  R=calcular(S);
+  renderTabs();renderResumo();renderPremissas();renderInsumos();renderPessoal();renderComb();renderEquip();renderFret();renderArrend();renderForn();renderAloj();renderAdm();renderCapex();renderAlertas();
+  document.getElementById('saveState').textContent=dirty?'alterações não salvas':(cenAtual==='planilha'?'novo orçamento':'cenário salvo');
+}
+const TABS=[['resumo','Resumo'],['premissas','Premissas'],['insumos','Insumos'],['pessoal','Pessoal'],['combustivel','Combustível'],['equip','Equipamentos'],['fret','Fretistas'],['arrend','Arrend. / Parceria'],['forn','Cana de fornecedor'],['aloj','Alojamentos'],['adm','ADM agrícola'],['capex','Investimentos'],['alertas','Alertas']];
+let tabAtual='resumo';
+function renderTabs(){
+  const n=alertas(S,R).length;
+  const nav=document.getElementById('tabs');
+  nav.innerHTML=TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===tabAtual}">${l}${k==='alertas'?`<span class="badge">${n}</span>`:''}</button>`).join('');
+  document.querySelectorAll('section.panel').forEach(s=>s.classList.toggle('on',s.id==='p-'+tabAtual));
+}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;tabAtual=b.dataset.t;try{history.replaceState(null,'','#'+tabAtual)}catch(_){}renderTabs()});
+
+function mesesCells(a,cls=''){return a.map((v,m)=>`<td class="n ${m<5?'es':''} ${cls}">${fR(v)}</td>`).join('')}
+function resumoLinha(nome,a,hist,cls,refTot){
+  const t=sum(a),e=sum(ES.map(m=>a[m])),s=sum(SF.map(m=>a[m]));
+  const h=hist||[null,null,null];
+  const v25=h[2];
+  const cmp=refTot!=null?`<td class="n ${t-refTot>0?'pos':t-refTot<0?'neg':''}">${Math.abs(t-refTot)<1?'—':(t-refTot>0?'+':'')+fMi(t-refTot)}</td>`:'';
+  return `<tr class="${cls||''}"><td>${esc(nome)}</td><td class="n">${v25==null?'':v25?fR(v25):'—'}</td><td class="n"><b>${fR(t)}</b></td><td class="n">${v25?fP(t/v25-1):'—'}</td>${cmp}<td class="n es">${fR(e)}</td><td class="n">${fR(s)}</td>${mesesCells(a)}</tr>`;
+}
+function renderResumo(){
+  const g=R.g,d=R.d,P=R.P;
+  const H=S.historico;
+  let cmpR=null;
+  if(compararCom&&cenarios[compararCom]){cmpR=calcular(migrar(clone(cenarios[compararCom].state)))}
+  const prop=sum(g.TOTAL_SEM_FORN),forn=sum(g['FORNECEDOR DE CANA']),tot=prop+forn,capex=sum(g.CAPEX);
+  const refPlan=BASE.referencia.TOTAL;
+  const ent=sum(ES.map(m=>g.TOTAL[m]));
+  const tF=P.fornecedorT,pP=tot?prop/tot*100:0;
+  const opts=Object.entries(cenarios).filter(([k])=>k!==cenAtual).map(([k,c])=>`<option value="${esc(k)}" ${k===compararCom?'selected':''}>${esc(c.nome)}</option>`).join('');
+  const hdr=`<tr><th>Grupo</th><th class="n">25/26 (referência)</th><th class="n">26/27</th><th class="n">Δ vs 25/26</th>${cmpR?'<th class="n">Δ vs cenário</th>':''}<th class="n es">Entressafra</th><th class="n">Safra</th>${MESES.map((m,i)=>`<th class="n ${i<5?'es':''}">${m}</th>`).join('')}</tr>`;
+  const ncol=6+(cmpR?1:0)+12;
+  const secao=t=>`<tr class="sec"><td colspan="${ncol}">${t}</td></tr>`;
+  let rows=secao('Custo da cana própria');
+  LINHAS.filter(L=>L.k!=='FORNECEDOR DE CANA').forEach(L=>{
+    rows+=resumoLinha(L.nome,g[L.k],H[L.k],'grp',cmpR?sum(cmpR.g[L.k]):null);
+    if(L.filhos) L.filhos.forEach(f=>rows+=resumoLinha(f,g[f],H[f],'sub',cmpR?sum(cmpR.g[f]):null));
+  });
+  rows+=resumoLinha('Total do custo da cana própria',g.TOTAL_SEM_FORN,null,'tot',cmpR?sum(cmpR.g.TOTAL_SEM_FORN):null);
+  rows+=secao('Compra de cana de fornecedores');
+  rows+=resumoLinha('Cana de fornecedor',g['FORNECEDOR DE CANA'],H['FORNECEDOR DE CANA'],'grp',cmpR?sum(cmpR.g['FORNECEDOR DE CANA']):null);
+  rows+=secao('Orçamento agrícola');
+  rows+=resumoLinha('Total do orçamento (cana própria + fornecedor)',g.TOTAL,null,'tot',cmpR?sum(cmpR.g.TOTAL):null);
+  const histComp=[0,1,2].map(i=>['SALARIOS','INSUMOS','FORNECEDOR DE CANA','ARREND / PARCERIA','COMBUSTIVEL','EQUIPAMENTOS AGRICOLAS','FRETISTAS'].reduce((a,k)=>a+((H[k]||[])[i]||0),0));
+  rows+=resumoLinha('Total comparável com 25/26',g.COMPARAVEL,histComp,'sub',cmpR?sum(cmpR.g.COMPARAVEL):null);
+  rows+=resumoLinha('Investimentos (CAPEX)',g.CAPEX,null,'sub',cmpR?sum(cmpR.g.CAPEX):null);
+  rows+=resumoLinha('Total com CAPEX',g.TOTAL_CAPEX,null,'tot',cmpR?sum(cmpR.g.TOTAL_CAPEX):null);
+
+  const top=[...R.ins].sort((a,b)=>b.total-a.total).slice(0,10);const maxT=top[0]?top[0].total:1;const totIns=sum(g.INSUMOS);
+  const topH=!top.length?'<tr><td colspan="5" class="hint">Nenhum insumo incluído ainda. Use a aba Insumos.</td></tr>':top.map(r=>`<tr><td>${esc(r.x.produto)}</td><td>${esc(r.x.classe)}</td><td class="n">${fR(r.total)}</td><td class="n">${fD(r.total/totIns*100,1)}%</td><td><div class="bar"><span style="width:${(r.total/maxT*100).toFixed(1)}%"></span></div></td></tr>`).join('');
+  const refTxt=S.insumos.length?(Math.abs(prop-refPlan)<1?'igual à planilha 26/27':'planilha 26/27: R$ '+fMi(refPlan)+' · '+fP(prop/refPlan-1)):'insumos ainda não incluídos · planilha 26/27: R$ '+fMi(refPlan);
+
+  document.getElementById('p-resumo').innerHTML=`
+  <div class="card eq">
+    <h2>Como o orçamento se forma</h2>
+    <div class="eqrow">
+      <div class="eqbox prop"><div class="l">Custo da cana própria</div><div class="v num">R$ ${fMi(prop)}</div>
+        <div class="s"><b>R$ ${fD(d.canaPropria?prop/d.canaPropria:0)}/t</b> de cana própria (${fR(d.canaPropria)} t)<br>R$ ${fR(d.moagem?prop/d.moagem:0)}/ha de moagem · ${refTxt}</div></div>
+      <div class="eqop" aria-hidden="true">+</div>
+      <div class="eqbox forn"><div class="l">Compra de cana de fornecedores</div><div class="v num">R$ ${fMi(forn)}</div>
+        <div class="s"><b>R$ ${fD(tF?forn/tF:0)}/t</b> de cana comprada (${fR(tF)} t)<br>não entra no custo da cana própria</div></div>
+      <div class="eqop" aria-hidden="true">=</div>
+      <div class="eqbox tot"><div class="l">Total do orçamento agrícola</div><div class="v num">R$ ${fMi(tot)}</div>
+        <div class="s"><b>R$ ${fD(d.canaTotal?tot/d.canaTotal:0)}/t</b> de cana moída (${fR(d.canaTotal)} t)<br>média ponderada das duas canas</div></div>
+    </div>
+    <div class="split" role="img" aria-label="Composição do orçamento: ${fD(pP,1)}% cana própria, ${fD(100-pP,1)}% cana de fornecedor"><span style="width:${pP.toFixed(2)}%;background:var(--verde)"></span><span style="width:${(100-pP).toFixed(2)}%;background:#7E9C86"></span></div>
+    <div class="legend"><span><i style="background:var(--verde)"></i>Cana própria ${fD(pP,1)}%</span><span><i style="background:#7E9C86"></i>Cana de fornecedor ${fD(100-pP,1)}%</span></div>
+    <p class="hint">O custo da cana própria reúne tudo o que a usina gasta para produzir a própria cana (pessoal, insumos, combustível, arrendamento, equipamentos, fretistas, alojamentos e ADM) e é dividido só pelas toneladas de cana própria. A cana de fornecedor é uma compra e tem custo por tonelada separado.</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Entressafra / Safra (total)</div><div class="v">${fD(tot?ent/tot*100:0,0)}% / ${fD(tot?100-ent/tot*100:0,0)}%</div><div class="s">R$ ${fMi(ent)} / R$ ${fMi(tot-ent)}</div></div>
+    <div class="kpi"><div class="l">Investimentos (CAPEX)</div><div class="v">R$ ${fMi(capex)}</div><div class="s">fora do custo · total c/ CAPEX R$ ${fMi(sum(g.TOTAL_CAPEX))}</div></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Custo mensal por grupo</h2>
+      <div class="row"><label class="toggle" for="cmpSel">Comparar com</label><select id="cmpSel" class="c"><option value="">—</option>${opts}</select></div>
+    </div>
+    ${grafico()}
+  </div>
+  <div class="card"><h2>Resumo por grupo (R$)</h2>
+    <div class="tw"><table><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>
+    <p class="hint">Δ vs 25/26 compara com o realizado da coluna 25/26 do Resumo da planilha. Grupos com base pequena podem mostrar variações percentuais grandes.</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Os 10 insumos que mais pesam</h2><div class="tw"><table><thead><tr><th>Produto</th><th>Classe</th><th class="n">R$</th><th class="n">% insumos</th><th></th></tr></thead><tbody>${topH}</tbody></table></div></div>
+    <div class="card"><h2>Base física</h2><table><tbody>
+      ${[['Área total',fR(P.areaTotal)+' ha'],['Área de moagem',fR(d.moagem)+' ha'],['Reforma (inverno + verão)',fR(d.reforma)+' ha · '+fD(d.taxaReforma*100,1)+'% da área'],['Área de muda',fR(d.muda)+' ha'],['Área de soca (tratos)',fR(d.soca)+' ha'],['Cana própria',fR(d.canaPropria)+' t'],['Cana de fornecedor',fR(P.fornecedorT)+' t'],['Cana total moída',fR(d.canaTotal)+' t'],['Colheita manual / mecânica',fR(d.canaManual)+' t / '+fR(d.canaMec)+' t']].map(([a,b])=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`).join('')}
+    </tbody></table></div>
+  </div>`;
+  document.getElementById('cmpSel').onchange=e=>{compararCom=e.target.value;render()};
+}
+
+function grafico(){
+  const g=R.g,ks=LINHAS.map(L=>L.k).filter(k=>k!=='FORNECEDOR DE CANA'||incluirForn);
+  const W=980,Hh=250,pl=54,pb=26,pt=10,bw=(W-pl-10)/12;
+  const tots=MESES.map((_,m)=>ks.reduce((a,k)=>a+Math.max(0,g[k][m]),0));
+  const mx=Math.max(...tots)||1;const step=Math.pow(10,Math.floor(Math.log10(mx/4)));const nice=[1,2,2.5,5,10].map(s=>s*step).find(s=>mx/s<=5)||step*10;const top=Math.ceil(mx/nice)*nice;
+  const y=v=>pt+(Hh-pt-pb)*(1-v/top);
+  let s=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Custo mensal empilhado por grupo">`;
+  for(let v=0;v<=top+1;v+=nice){s+=`<line x1="${pl}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${fMi(v)}</text>`}
+  s+=`<rect x="${pl}" y="${pt}" width="${bw*5}" height="${Hh-pt-pb}" fill="var(--verde)" opacity=".05"/>`;
+  MESES.forEach((m,i)=>{let acc=0;const x=pl+i*bw+bw*.18,w=bw*.64;
+    ks.forEach(k=>{const v=Math.max(0,g[k][i]);if(!v)return;const y0=y(acc),y1=y(acc+v);s+=`<rect x="${x}" y="${y1}" width="${w}" height="${Math.max(0,y0-y1)}" fill="${CORES[k]}"><title>${esc(LINHAS.find(L=>L.k===k).nome)} · ${m}: R$ ${fR(v)}</title></rect>`;acc+=v});
+    s+=`<text x="${x+w/2}" y="${y(acc)-4}" text-anchor="middle" style="font-weight:700;fill:var(--ink)">${fD(acc/1e6,1)}</text><text x="${x+w/2}" y="${Hh-8}" text-anchor="middle">${m}</text>`});
+  s+=`<text x="${pl+4}" y="${pt+12}">Entressafra</text><text x="${pl+bw*5+4}" y="${pt+12}">Safra</text></svg>`;
+  return s+`<div class="legend">${ks.map(k=>`<span><i style="background:${CORES[k]}"></i>${esc(LINHAS.find(L=>L.k===k).nome)}</span>`).join('')}<span>· rótulos em R$ mi</span></div>`;
+}
+
+/* premissas */
+function inp(path,val,cls='',dec=2){return `<input class="c ${cls}" data-p="${path}" value="${fD(val,dec)}" inputmode="decimal" aria-label="${path}">`}
+function renderPremissas(){
+  const P=S.premissas,d=R.d;
+  const f=(lab,path,val,u,dec=2)=>`<div class="lab">${lab}</div>${inp(path,val,'w',dec)}<div class="u">${u}</div>`;
+  const dv=(lab,val,u,expl)=>`<div class="lab">${lab}<div class="hint">${expl}</div></div><div class="der">${val}</div><div class="u">${u}</div>`;
+  const areas=Object.keys(P.areas).map(k=>f(esc(BASE.areaLabels[k]),'areas.'+k,P.areas[k],'ha',0)).join('');
+  document.getElementById('p-premissas').innerHTML=`
+  <div class="grid2">
+   <div class="card"><h2>Moagem e cana</h2><div class="form">
+     ${f('Área total','areaTotal',P.areaTotal,'ha')}
+     ${f('Não colhe','naoColhe',P.naoColhe,'ha',0)}
+     ${f('Área colhível antes das mudas','areaColhivel',P.areaColhivel,'ha',0)}
+     ${f('TCH estimado','tch',P.tch,'t/ha')}
+     ${f('Cana de fornecedor','fornecedorT',P.fornecedorT,'t',0)}
+     ${f('Colheita manual','pManual',P.pManual*100,'%',2)}
+     ${dv('Área de moagem',fR(d.moagem),'ha','colhível − área de muda')}
+     ${dv('Cana própria',fR(d.canaPropria),'t','moagem × TCH')}
+     ${dv('Cana total moída',fR(d.canaTotal),'t','própria + fornecedor')}
+     ${dv('Área colhível calculada',fR(d.colhivelCalc),'ha','área total − não colhe − reforma (só conferência)')}
+   </div></div>
+   <div class="card"><h2>Reforma e muda</h2><div class="form">
+     ${f('Reforma de inverno','refInv',P.refInv,'ha',0)}
+     ${f('Reforma de verão','refVer',P.refVer,'ha',0)}
+     ${f('Dose de muda inverno','doseInv',P.doseInv,'t/ha')}
+     ${f('Dose de muda verão','doseVer',P.doseVer,'t/ha')}
+     ${dv('Reforma total',fR(d.reforma),'ha',fD(d.taxaReforma*100,1)+'% da área total · ciclo de ~'+(d.taxaReforma?fD(1/d.taxaReforma,1):'—')+' anos')}
+     ${dv('Área de muda',fR(d.muda),'ha','reforma × dose ÷ TCH comercial')}
+     ${dv('Área de soca',fR(d.soca),'ha','moagem + muda − reforma')}
+     ${dv('Fertilizante mineral',fR(d.fertMineral),'ha','soca − fertirrigação')}
+   </div>
+   <p class="hint">A muda usa o TCH comercial, como na planilha. Viveiro costuma produzir mais por hectare; com TCH de viveiro maior a área de muda cai e a moagem sobe.</p></div>
+  </div>
+  <div class="card"><h2>Áreas de tratos e controle (base anual)</h2><p class="hint">Cada insumo ligado a uma destas áreas recalcula na hora. A distribuição mensal segue a da planilha.</p>
+   <div class="form" style="max-width:640px">${areas}</div></div>`;
+}
+
+/* insumos */
+const BASEMAP=Object.fromEntries(BASE.insumosRef.map(x=>[x.id,x]));
+const CODS_CAT=new Set(BASE.catalogo.map(c=>c[0]));
+const CLASSIF=[...new Set(BASE.catalogo.map(c=>c[2]))].sort();
+const UNIDS=[...new Set(BASE.catalogo.map(c=>c[3]))].sort();
+function catalogo(){return BASE.catalogo.concat(S.produtosNovos||[])}
+function grupoDe(classif,classe){
+  const c=(classif||'').toUpperCase(),k=(classe||'').toUpperCase();
+  if(k.includes('MATURADOR')||c.includes('MATURADOR'))return 'Maturadores';
+  if(c.includes('HERBIC'))return 'Herbicidas';
+  if(c.includes('INSETIC'))return 'Inseticidas';
+  if(c.includes('FUNGIC'))return 'Fungicidas';
+  if(c.includes('CORRET'))return 'Corretivos';
+  return 'Fertilizantes';
+}
+function migrar(st){
+  if(!st.produtosNovos)st.produtosNovos=[];
+  ['equip','fretistas','arrend','fornecedor','aloj','adm','capex'].forEach(k=>{if(st[k]==null)st[k]=clone(BASE[k])});
+  if(Array.isArray(st.arrend))st.arrend=clone(BASE.arrend);
+  if(!st.capexCad)st.capexCad=[];
+  st.capex.forEach((c,i)=>{if(!c.unid){const r=BASE.capexRef.find(b=>b.desc===c.desc&&b.unit===c.unit&&b.qtd===c.qtd);c.unid=r?r.unid:'USA';c.id=c.id||(r?r.id:'nc'+i)}});
+  if(!st.adm.length||!st.adm[0].unid||st.adm.length!==10||st.adm.some(x=>!x.unid)){const o=st.adm,velho=o.length&&o[0].unid&&o.some(x=>x.bloco);
+    if(velho){st.adm=['USA','CAM'].flatMap(u=>['Pessoal','Serviços','E.P.I.','Material','Diversos'].map(c=>({unid:u,conta:c,mes:MESES.map((_,m)=>sum(o.filter(x=>x.unid===u&&x.conta===c).map(x=>x.mes[m])))})))}
+    else{const B=BASE.adm;st.adm=['USA','CAM'].flatMap(u=>['Pessoal','Serviços','E.P.I.','Material','Diversos'].map(c=>{const lin=o.find(x=>x.conta===c),bu=B.find(x=>x.unid===u&&x.conta===c),bt=B.filter(x=>x.conta===c);
+      return {unid:u,conta:c,mes:MESES.map((_,m)=>{const tot=sum(bt.map(x=>x.mes[m])),sh=tot?bu.mes[m]/tot:0.5;return lin?lin.mes[m]*sh:bu.mes[m]})}}))}}
+  if(!st.aloj.lista){const ss=!!st.aloj.somarSafra;st.aloj=clone(BASE.aloj);st.aloj.somarSafra=ss}
+  {const F=st.fornecedor;if(!F.subUSA){const p=F.subsidio??0.170575;F.subUSA=Array(12).fill(p);F.subCAM=Array(12).fill(p);delete F.subsidio}if(!F.entradaUSA){if(F.entrada2526){const t=sum(F.entrada2526),T=st.premissas.fornecedorT,sh=F.shareUSA??0.5686274509803921;F.entradaUSA=F.entrada2526.map(v=>t?T*sh*v/t:0);F.entradaCAM=F.entrada2526.map(v=>t?T*(1-sh)*v/t:0);if(!F.kgAtr)F.kgAtr=clone(BASE.fornecedor.kgAtr);if(F.linkArrend==null)F.linkArrend=true;delete F.entrada2526;delete F.shareUSA;delete F.curva}else st.fornecedor=clone(BASE.fornecedor)}}
+  delete st.outros;delete st.combAjuste;delete st.admAjuste;
+  st.insumos.forEach(x=>{if(typeof x.id==='number')x.id='p'+x.id;const b=BASEMAP[x.id];if(x.cod==null)x.cod=b?b.cod:'';if(!x.origem)x.origem=b?'planilha':'incluido'});
+  return st;
+}
+function curvaPadrao(tipo,driver){
+  const z=Array(12).fill(0);
+  if(tipo==='es'){ES.forEach(m=>z[m]=1/5);return z}
+  if(tipo==='sf'){SF.forEach(m=>z[m]=1/7);return z}
+  if(tipo==='12'){return z.map(()=>1/12)}
+  const ref=S.insumos.find(x=>x.id===tipo);
+  if(ref){const t=sum(ref.fator);return ref.fator.map(f=>t?f/t:0)}
+  return z.map(()=>1/12);
+}
+function renderInsumos(){
+  const etapas=[...new Set(S.insumos.map(x=>x.etapa))];
+  const rows=R.ins.map((r,i)=>({r,i})).filter(({r})=>(!filtroIns.etapa||r.x.etapa===filtroIns.etapa)&&(!filtroIns.grupo||r.x.grupo===filtroIns.grupo)&&(!filtroIns.q||(r.x.produto+' '+r.x.classe+' '+(r.x.cod||'')).toLowerCase().includes(filtroIns.q.toLowerCase())));
+  const dopts=k=>Object.keys(DRIVERS).concat(Object.keys(S.premissas.areas)).map(o=>`<option value="${o}" ${o===k?'selected':''}>${esc(driverLabel(o))}</option>`).join('');
+  const novosCod=new Set((S.produtosNovos||[]).map(p=>p[0]));
+  const body=rows.map(({r,i})=>{const x=r.x;const b=BASEMAP[x.id]||{};
+    const ch=(a,bb)=>bb===undefined||Math.abs((a||0)-(bb||0))>1e-9?'chg':'';
+    const tag=x.origem==='incluido'?'<span class="pill ok">incluído</span>':'';
+    const fora=!x.cod||(!CODS_CAT.has(x.cod)&&!novosCod.has(x.cod))?'<span class="pill al" title="Código não encontrado na listagem de insumos">fora do cadastro</span>':(novosCod.has(x.cod)?'<span class="pill al" title="Produto cadastrado nesta ferramenta">cadastro novo</span>':'');
+    return `<tr><td>${esc(x.etapa)}</td><td>${esc(x.classe)}</td><td class="n">${esc(x.cod||'—')}</td><td title="${esc(x.produto)}">${esc(x.produto.length>34?x.produto.slice(0,33)+'…':x.produto)} ${tag} ${fora}</td><td>${esc(x.grupo)}</td><td>${esc(x.un)}</td>
+    <td class="n"><input class="c s ${ch(x.dose,b.dose)}" data-i="${i}" data-f="dose" value="${fD(x.dose,x.dose<0.1?4:2)}" aria-label="Dose ${esc(x.produto)}"></td>
+    <td><select class="c" data-i="${i}" data-f="driver" aria-label="Área base ${esc(x.produto)}">${dopts(x.driver)}</select></td>
+    <td class="n">${x.driver==='fixa'?`<input class="c ${ch(x.areaFixa||0,b.areaFixa==null?undefined:b.areaFixa)}" data-i="${i}" data-f="areaFixa" value="${fD(x.areaFixa||0,0)}" aria-label="Área fixa">`:`<input class="c s ${ch(x.cob,b.cob)}" data-i="${i}" data-f="cob" value="${fD(x.cob*100,2)}" aria-label="Cobertura %">%`}</td>
+    <td class="n">${fR(r.area)}</td><td class="n">${fD(r.qtd,1)}</td>
+    <td class="n"><input class="c ${ch(x.precoCot,b.precoCot)}" data-i="${i}" data-f="precoCot" value="${fD(x.precoCot)}" aria-label="Preço cotação"></td>
+    <td class="n">${fD(x.precoMed)}</td><td class="n"><b>${fR(r.total)}</b></td>
+    <td class="n">${Math.abs(r.curva-1)>0.002&&r.total?`<span class="pill al">${fD(r.curva*100,1)}%</span>`:'<span class="pill ok">100%</span>'}</td>
+    <td><button class="btn mini" data-act="trocar" data-i="${i}" title="Trocar o produto desta linha">Trocar</button> <button class="btn mini" data-act="remover" data-i="${i}" title="Remover esta linha" aria-label="Remover ${esc(x.produto)}">✕</button></td></tr>`}).join('');
+  const tot=sum(rows.map(o=>o.r.total));
+  const nInc=S.insumos.filter(x=>x.origem==='incluido').length, nRem=S.insumos.some(x=>x.origem==='planilha')?BASE.insumosRef.filter(b=>!S.insumos.some(x=>x.id===b.id)).length:0;
+  const gt=GRUPOS_INS.map(k=>`<span class="pill ok">${k}: R$ ${fMi(sum(R.g[k]))}</span>`).join(' ');
+  document.getElementById('p-insumos').innerHTML=`
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Insumos · ${rows.length} de ${S.insumos.length} linhas · R$ ${fR(tot)}</h2>
+      <div class="row"><button class="btn pri" id="bAddIns">+ Incluir insumo</button><button class="btn" id="bNovoProd">Cadastrar produto novo</button><button class="btn" id="bLoadRef">Carregar da planilha 26/27</button>
+      <span class="hint">Preço usado:</span><div class="seg" role="group" aria-label="Base de preço"><button data-pb="cot" aria-pressed="${S.precoBase==='cot'}">Cotação / digitado</button><button data-pb="med" aria-pressed="${S.precoBase==='med'}">Média 25/26</button></div></div></div>
+    <div class="row" style="margin:8px 0">${gt}${nInc||nRem?` <span class="pill al">${nInc} incluídos · ${nRem} removidos da planilha</span>`:''}</div>
+    <div class="filters">
+      <input id="fq" placeholder="Buscar produto, classe ou código" value="${esc(filtroIns.q)}" aria-label="Buscar">
+      <select id="fe" aria-label="Etapa"><option value="">Todas as etapas</option>${etapas.map(e=>`<option ${e===filtroIns.etapa?'selected':''}>${esc(e)}</option>`).join('')}</select>
+      <select id="fg" aria-label="Grupo"><option value="">Todos os grupos</option>${GRUPOS_INS.map(e=>`<option ${e===filtroIns.grupo?'selected':''}>${e}</option>`).join('')}</select>
+      <span class="hint">Custo = dose × área × preço. Campos em verde-claro foram alterados em relação à planilha. Catálogo: ${fR(catalogo().length)} produtos (${BASE.catalogo.length} do cadastro + ${(S.produtosNovos||[]).length} novos).</span>
+    </div>
+  </div>
+  <div class="card"><div class="tw" style="max-height:70vh;overflow:auto"><table><thead><tr><th>Etapa</th><th>Classe</th><th class="n">Código</th><th>Produto</th><th>Grupo</th><th>Un</th><th class="n">Dose/ha</th><th>Área base</th><th class="n">Cobertura / área</th><th class="n">Área (ha)</th><th class="n">Quantidade</th><th class="n">Preço</th><th class="n">Média 25/26</th><th class="n">R$ total</th><th class="n">Curva mensal</th><th></th></tr></thead><tbody>${body||(S.insumos.length?'<tr><td colspan="16" class="hint">Nenhuma linha neste filtro.</td></tr>':`<tr><td colspan="16"><div style="padding:22px 8px;white-space:normal;max-width:70ch"><b style="font:700 15px var(--font-num)">Nenhum insumo no orçamento</b><p class="hint">Comece por <b>+ Incluir insumo</b>: escolha o produto no cadastro, a etapa, a dose por hectare, a área base, o preço e a distribuição mensal. Se preferir partir do orçamento anterior, use <b>Carregar da planilha 26/27</b> para trazer as ${BASE.insumosRef.length} linhas de uma vez.</p><div class="row"><button class="btn pri" data-empty="add">+ Incluir insumo</button><button class="btn" data-empty="load">Carregar da planilha 26/27</button></div></div></td></tr>`)}</tbody></table></div></div>`;
+  const P=document.getElementById('p-insumos');
+  P.querySelector('#fq').oninput=e=>{filtroIns.q=e.target.value;const pos=e.target.selectionStart;renderInsumos();const n=document.getElementById('fq');n.focus();n.setSelectionRange(pos,pos)};
+  P.querySelector('#fe').onchange=e=>{filtroIns.etapa=e.target.value;renderInsumos()};
+  P.querySelector('#fg').onchange=e=>{filtroIns.grupo=e.target.value;renderInsumos()};
+  P.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>{S.precoBase=b.dataset.pb;mudou()});
+  P.querySelector('#bAddIns').onclick=()=>formInsumo();
+  P.querySelector('#bLoadRef').onclick=carregarRef;
+  P.querySelectorAll('[data-empty]').forEach(b=>b.onclick=()=>b.dataset.empty==='add'?formInsumo():carregarRef());
+  P.querySelector('#bNovoProd').onclick=()=>formProduto(null);
+  P.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,x=S.insumos[i];
+    if(b.dataset.act==='remover')dialog('Remover insumo?',`<p>${esc(x.produto)} · ${esc(x.etapa)} · ${esc(x.classe)}<br>R$ ${fR(R.ins[i].total)} sai do orçamento deste cenário.</p>`,[['Cancelar',()=>{}],['Remover',()=>{S.insumos.splice(i,1);mudou();toast('Linha removida.')},true]]);
+    else seletorProduto('Trocar produto: '+x.produto,p=>{x.cod=p[0];x.produto=p[1];x.un=p[3];x.grupo=grupoDe(p[2],x.classe);const sug=precoSugerido(p[0],x.id);if(sug!=null){x.precoCot=sug.cot;x.precoMed=sug.med}mudou();toast('Produto trocado. Confira o preço.')});
+  });
+}
+function carregarRef(){
+  const faltam=BASE.insumosRef.filter(b=>!S.insumos.some(x=>x.id===b.id));
+  const aplicar=modo=>{if(modo==='sub')S.insumos=clone(BASE.insumosRef);else S.insumos=S.insumos.concat(clone(faltam));mudou();toast(`${modo==='sub'?BASE.insumosRef.length:faltam.length} linhas da planilha carregadas.`)};
+  if(!S.insumos.length){aplicar('sub');return}
+  dialog('Carregar insumos da planilha 26/27',`<p>Já há ${S.insumos.length} linhas neste orçamento. ${faltam.length} linhas da planilha ainda não estão nele.</p>`,[['Cancelar',()=>{}],['Substituir tudo',()=>aplicar('sub')],['Adicionar as que faltam',()=>aplicar('add'),true]]);
+}
+function precoSugerido(cod,exceto){const o=S.insumos.find(y=>y.cod===cod&&y.id!==exceto)||BASE.insumosRef.find(y=>y.cod===cod);return o?{cot:o.precoCot,med:o.precoMed||o.precoCot}:null}
+/* seletor de produto do catálogo */
+function seletorProduto(titulo,onPick){
+  dialog(titulo,`<div class="filters" style="margin-bottom:8px"><input id="spq" placeholder="Código ou nome do produto" style="flex:1;min-width:200px" aria-label="Buscar no catálogo"><select id="spc" aria-label="Classificação"><option value="">Todas as classificações</option>${CLASSIF.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div id="spl" class="plist"></div><p class="hint">Não achou? Feche e use "Cadastrar produto novo".</p>`,[['Fechar',()=>{}]]);
+  const q=document.getElementById('spq'),c=document.getElementById('spc'),l=document.getElementById('spl');
+  const draw=()=>{const t=q.value.trim().toLowerCase(),cc=c.value;const novos=new Set((S.produtosNovos||[]).map(p=>p[0]));
+    const res=catalogo().filter(p=>(!cc||p[2]===cc)&&(!t||(p[0]+' '+p[1]).toLowerCase().includes(t))).slice(0,60);
+    l.innerHTML=res.length?res.map((p,k)=>`<button class="pitem" data-k="${k}"><span class="num">${esc(p[0])}</span> ${esc(p[1])} <span class="hint">· ${esc(p[2])} · ${esc(p[3])}${novos.has(p[0])?' · cadastro novo':''}</span></button>`).join(''):'<p class="hint">Nenhum produto encontrado.</p>';
+    l.querySelectorAll('.pitem').forEach(b=>b.onclick=()=>{document.getElementById('dlg').close();onPick(res[+b.dataset.k])})};
+  q.oninput=draw;c.onchange=draw;draw();setTimeout(()=>q.isConnected&&q.focus(),30);
+}
+/* cadastro de produto novo */
+function formProduto(depois){
+  const prox='NOVO-'+String((S.produtosNovos||[]).length+1).padStart(3,'0');
+  dialog('Cadastrar produto novo',`<div class="form" style="grid-template-columns:auto 1fr">
+    <label class="lab" for="npD">Descrição</label><input id="npD" class="c" style="width:100%;text-align:left" placeholder="Ex.: FORMULA 20-00-20">
+    <label class="lab" for="npC">Código</label><input id="npC" class="c" style="width:100%;text-align:left" value="${prox}">
+    <label class="lab" for="npK">Classificação</label><select id="npK" class="c">${CLASSIF.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+    <label class="lab" for="npU">Unidade</label><select id="npU" class="c">${UNIDS.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
+    <p class="hint">Use o código do Pirâmide se o produto já tiver; senão fica o código provisório. O produto fica disponível no catálogo deste cenário.</p><p id="npE" class="hint" style="color:var(--vermelho)"></p>`,
+  [['Cancelar',()=>{}],['Cadastrar',()=>{
+    const d=document.getElementById('npD').value.trim().toUpperCase(),c=document.getElementById('npC').value.trim(),k=document.getElementById('npK').value,u=document.getElementById('npU').value,e=document.getElementById('npE');
+    if(!d){e.textContent='Informe a descrição.';return false}
+    if(!c){e.textContent='Informe um código.';return false}
+    if(catalogo().some(p=>p[0]===c)){e.textContent='Já existe um produto com esse código.';return false}
+    if(catalogo().some(p=>p[1]===d)){e.textContent='Já existe um produto com essa descrição.';return false}
+    const p=[c,d,k,u];S.produtosNovos=(S.produtosNovos||[]).concat([p]);dirty=true;
+    if(depois){depois(p)}else{render();toast(`Produto ${d} cadastrado. Agora ele aparece em "Incluir insumo".`)}
+  },true]]);
+  setTimeout(()=>document.getElementById('npD')?.focus(),30);
+}
+/* inclusão de insumo */
+function formInsumo(prod){
+  if(!prod){seletorProduto('Incluir insumo: escolha o produto',p=>formInsumo(p));return}
+  const etapas=[...new Set(S.insumos.map(x=>x.etapa).concat(BASE.insumosRef.map(x=>x.etapa)))];
+  const classes=[...new Set(S.insumos.map(x=>x.classe).concat(BASE.insumosRef.map(x=>x.classe)))].sort();
+  const drv=Object.keys(DRIVERS).concat(Object.keys(S.premissas.areas));
+  const sug=precoSugerido(prod[0]);
+  dialog('Incluir insumo',`<p><b>${esc(prod[1])}</b><br><span class="hint">Código ${esc(prod[0])} · ${esc(prod[2])} · ${esc(prod[3])}</span></p>
+  <div class="form" style="grid-template-columns:auto 1fr">
+    <label class="lab" for="niE">Etapa</label><div><select id="niE" class="c" style="width:100%;max-width:none">${etapas.map(e=>`<option value="${esc(e)}" ${e===(filtroIns.etapa||etapas[0])?'selected':''}>${esc(e)}</option>`).join('')}<option value="__nova">Outra etapa (digitar)…</option></select><input id="niEn" class="c" style="width:100%;text-align:left;margin-top:4px;display:none" placeholder="Nome da nova etapa" aria-label="Nova etapa"></div>
+    <label class="lab" for="niK">Classe / adequação</label><input id="niK" class="c" style="width:100%;text-align:left" list="dlK" placeholder="Ex.: Pré Emergência - Soca"><datalist id="dlK">${classes.map(e=>`<option value="${esc(e)}">`).join('')}</datalist>
+    <label class="lab" for="niD">Dose por ha (${esc(prod[3])})</label><input id="niD" class="c" value="0">
+    <label class="lab" for="niA">Área base</label><select id="niA" class="c">${drv.map(o=>`<option value="${o}">${esc(driverLabel(o))}</option>`).join('')}</select>
+    <label class="lab" for="niC" id="niCl">Cobertura da área (%)</label><input id="niC" class="c" value="100">
+    <label class="lab" for="niP">Preço por ${esc(prod[3])} (R$)</label><input id="niP" class="c" value="${sug?fD(sug.cot):'0,00'}">
+    <label class="lab" for="niM">Distribuição mensal</label><select id="niM" class="c"></select>
+  </div>
+  <p class="hint">${sug?'Preço sugerido a partir de outra linha com o mesmo produto. ':'Produto sem preço no orçamento: digite o preço. '}<span id="niPrev"></span></p><p id="niErr" class="hint" style="color:var(--vermelho)"></p>`,
+  [['Cancelar',()=>{}],['Incluir',()=>{
+    const v=id=>document.getElementById(id).value;
+    const etapa=(v('niE')==='__nova'?v('niEn'):v('niE')).trim(),classe=v('niK').trim(),dose=parseN(v('niD')),drvK=v('niA'),cobV=parseN(v('niC')),preco=parseN(v('niP')),cm=v('niM');
+    const err=document.getElementById('niErr');
+    if(!etapa||!classe){err.textContent='Preencha etapa e classe.';return false}
+    if(dose<=0){err.textContent='Informe uma dose maior que zero.';return false}
+    if(preco<=0){err.textContent='Informe o preço.';return false}
+    const x={id:'n'+Date.now().toString(36),origem:'incluido',cod:prod[0],etapa,classe,produto:prod[1],un:prod[3],grupo:grupoDe(prod[2],classe),
+      precoCot:preco,precoMed:sug?sug.med:preco,dose,driver:drvK,cob:drvK==='fixa'?1:cobV/100,areaFixa:drvK==='fixa'?cobV:null,fator:curvaPadrao(cm,drvK)};
+    S.insumos.push(x);filtroIns={etapa:'',grupo:'',q:''};mudou();toast(`${prod[1]} incluído: R$ ${fR(R.ins[R.ins.length-1].total)}.`);
+  },true]]);
+  const A=document.getElementById('niA'),C=document.getElementById('niC'),Cl=document.getElementById('niCl'),M=document.getElementById('niM');
+  const E=document.getElementById('niE'),En=document.getElementById('niEn'),dlK=document.getElementById('dlK');
+  const todos=S.insumos.concat(BASE.insumosRef);
+  const porEtapa=()=>{const e=E.value;En.style.display=e==='__nova'?'block':'none';if(e==='__nova'){setTimeout(()=>En.focus(),0);dlK.innerHTML=classes.map(c=>`<option value="${esc(c)}">`).join('');return}
+    const cl=[...new Set(todos.filter(x=>x.etapa===e).map(x=>x.classe))].sort();dlK.innerHTML=cl.map(c=>`<option value="${esc(c)}">`).join('');
+    const cnt={};S.insumos.filter(x=>x.etapa===e).forEach(x=>cnt[x.driver]=(cnt[x.driver]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+    if(top&&[...A.options].some(o=>o.value===top[0])){A.value=top[0];if(top[0]==='fixa'){if(parseN(C.value)<=100)C.value='0'}else if(parseN(C.value)>100)C.value='100';upd()}};
+  E.onchange=porEtapa;
+  const upd=()=>{const k=A.value;
+    Cl.textContent=k==='fixa'?'Área (ha)':'Cobertura da área (%)';
+    const refs=S.insumos.filter(x=>x.driver===k);
+    M.innerHTML=(refs.length?`<option value="${esc(refs[0].id)}">Igual aos insumos desta área (ex.: ${esc(refs[0].produto.slice(0,28))})</option>`:'')+'<option value="es">Só entressafra (abr–ago)</option><option value="sf">Só safra (set–mar)</option><option value="12">12 meses iguais</option>';
+    prev()};
+  const prev=()=>{const k=A.value,dose=parseN(document.getElementById('niD').value),c=parseN(C.value),p=parseN(document.getElementById('niP').value);
+    const area=k==='fixa'?c:driverArea(k,S.premissas,R.d)*c/100;document.getElementById('niPrev').textContent=`Prévia: ${fR(area)} ha × ${fD(dose,3)} × R$ ${fD(p)} = R$ ${fR(area*dose*p)}.`};
+  A.onchange=()=>{if(A.value==='fixa'&&parseN(C.value)<=100)C.value='0';if(A.value!=='fixa'&&parseN(C.value)>100)C.value='100';upd()};
+  ['niD','niC','niP'].forEach(id=>document.getElementById(id).oninput=prev);
+  upd();porEtapa();setTimeout(()=>document.getElementById('niK')?.focus(),30);
+}
+
+/* grade mensal genérica */
+function grade(titulo,linhas,tag){
+  // linhas: [{nome, arr, path, dec, total?, readonly?}]
+  const hdr=`<tr><th>${titulo}</th>${MESES.map((m,i)=>`<th class="n ${i<5?'es':''}">${m}</th>`).join('')}<th class="n">Total / média</th></tr>`;
+  const body=linhas.map(l=>`<tr class="${l.cls||''}"><td>${esc(l.nome)}</td>${l.arr.map((v,m)=>l.ro?`<td class="n ${m<5?'es':''}">${l.dec?fD(v,l.dec):fR(v)}</td>`:`<td class="n ${m<5?'es':''}"><input class="c" data-g="${tag}" data-path="${l.path}" data-m="${m}" value="${fD(v,l.dec??0)}" aria-label="${esc(l.nome)} ${MESES[m]}"></td>`).join('')}<td class="n"><b>${l.media?fD(sum(l.arr)/12,l.dec??0)+' (média)':fR(sum(l.arr))}</b></td></tr>`).join('');
+  return `<div class="tw"><table><thead>${hdr}</thead><tbody>${body}</tbody></table></div>`;
+}
+function renderPessoal(){
+  let h='';
+  S.pessoal.forEach((p,i)=>{
+    const rs=R.pes[i];
+    const L=[{nome:'Pessoas',arr:p.hc,path:`pessoal.${i}.hc`,dec:0,media:true},{nome:'Custo médio por pessoa (R$, com encargos)',arr:p.custo,path:`pessoal.${i}.custo`,dec:2,media:true},{nome:'Ajuste fixo (R$)',arr:p.ajuste,path:`pessoal.${i}.ajuste`,dec:0}];
+    if(p.hcReal)L.push({nome:'Pessoas realizadas 25/26 (referência)',arr:p.hcReal,ro:true,cls:'sub',media:true});
+    L.push({nome:'Custo (R$)',arr:rs,ro:true,cls:'tot'});
+    h+=`<div class="card"><h2>${esc(p.nome)} · R$ ${fMi(sum(rs))}</h2>${grade('Mês',L,'pes')}</div>`;
+  });
+  document.getElementById('p-pessoal').innerHTML=`<div class="card"><h2>Pessoal · R$ ${fMi(sum(R.g.SALARIOS))}</h2><p class="hint">Custo = pessoas × custo médio + ajuste. Na planilha a folha rural tem custo de R$ 2.095 na entressafra e R$ 2.774 na safra (2.617,21 + 6%), com R$ 140 mil a menos por mês fixados na fórmula: aqui esse valor aparece como ajuste.</p></div>`+h;
+}
+function renderComb(){
+  const CATS=[...new Set(S.combustivel.map(c=>c.cat))];
+  const totG=sum(R.g.COMBUSTIVEL);
+  const porCat=CATS.map(cat=>{
+    const idx=S.combustivel.map((c,i)=>i).filter(i=>S.combustivel[i].cat===cat);
+    const mes=MESES.map((_,m)=>sum(idx.map(i=>R.comb[i][m])));
+    const lit=MESES.map((_,m)=>sum(idx.map(i=>S.combustivel[i].litros[m])));
+    return {cat,idx,mes,lit,rs:sum(mes),l:sum(lit)};
+  });
+  const cor={'Próprio':'var(--verde)','Fretistas':'var(--ambar)','Terceiros':'#4F7A93'};
+  const tiles=porCat.map(p=>`<div class="kpi" style="border-left-color:${cor[p.cat]||'var(--verde)'}"><div class="l">${esc(p.cat)}</div><div class="v">R$ ${fMi(p.rs)}</div><div class="s">${fD(totG?p.rs/totG*100:0,1)}% do total · ${fR(p.l)} L · R$ ${fD(p.l?p.rs/p.l:0,3)}/L</div></div>`).join('');
+  let tb='';
+  porCat.forEach(p=>{
+    p.idx.forEach(i=>{const c=S.combustivel[i],l=sum(c.litros),v=sum(R.comb[i]);tb+=`<tr class="sub"><td>${esc(c.tipo)}</td><td class="n">${fR(l)}</td><td class="n">${fD(l?v/l:0,3)}</td><td class="n">${fR(v)}</td><td class="n">${fD(totG?v/totG*100:0,1)}%</td></tr>`});
+    tb=`${tb}`;
+  });
+  // monta com subtotal antes das linhas de cada categoria
+  tb=porCat.map(p=>`<tr class="grp"><td>${esc(p.cat)}</td><td class="n">${fR(p.l)}</td><td class="n">${fD(p.l?p.rs/p.l:0,3)}</td><td class="n">${fR(p.rs)}</td><td class="n">${fD(totG?p.rs/totG*100:0,1)}%</td></tr>`+
+     p.idx.map(i=>{const c=S.combustivel[i],l=sum(c.litros),v=sum(R.comb[i]);return `<tr class="sub"><td>${esc(c.tipo)}</td><td class="n">${fR(l)}</td><td class="n">${fD(l?v/l:0,3)}</td><td class="n">${fR(v)}</td><td class="n">${fD(totG?v/totG*100:0,1)}%</td></tr>`}).join('')).join('');
+  const lT=sum(porCat.map(p=>p.l));
+  tb+=`<tr class="tot"><td>Total</td><td class="n">${fR(lT)}</td><td class="n">${fD(lT?totG/lT:0,3)}</td><td class="n">${fR(totG)}</td><td class="n">100%</td></tr>`;
+  const Lm=porCat.map(p=>({nome:p.cat+' (R$)',arr:p.mes,ro:true,cls:'grp'}));
+  Lm.push({nome:'Total (R$)',arr:R.g.COMBUSTIVEL,ro:true,cls:'tot'});
+  let edit='';
+  porCat.forEach(p=>{
+    const L=[];
+    p.idx.forEach(i=>{const c=S.combustivel[i];L.push({nome:`${c.tipo} · litros`,arr:c.litros,path:`combustivel.${i}.litros`,dec:0});L.push({nome:`${c.tipo} · R$/litro`,arr:c.preco,path:`combustivel.${i}.preco`,dec:3,media:true,cls:'sub'})});
+    L.push({nome:`Subtotal ${p.cat} (R$)`,arr:p.mes,ro:true,cls:'tot'});
+    edit+=`<div class="card"><h2>${esc(p.cat)} · R$ ${fMi(p.rs)}</h2>${grade('Linha',L,'comb')}</div>`;
+  });
+  document.getElementById('p-combustivel').innerHTML=`<div class="card"><h2>Combustível · R$ ${fMi(totG)}</h2><p class="hint">Custo = litros × preço do mês. Próprio = frota da usina (litros da aba Equip Agric); Fretistas = equipamentos contratados abastecidos pela usina; Terceiros = demais serviços abastecidos pela usina.</p></div>
+  <div class="kpis">${tiles}</div>
+  <div class="grid2"><div class="card"><h2>Totalizador por tipo</h2><div class="tw"><table><thead><tr><th>Tipo / combustível</th><th class="n">Litros</th><th class="n">R$/L médio</th><th class="n">R$</th><th class="n">% do total</th></tr></thead><tbody>${tb}</tbody></table></div></div>
+  <div class="card"><h2>Por mês e tipo</h2>${grade('Tipo',Lm,'comb')}</div></div>`+edit;
+}
+function cab(titulo,valor,hint){return `<div class="card"><h2>${titulo} · R$ ${fMi(valor)}</h2>${hint?`<p class="hint">${hint}</p>`:''}</div>`}
+function escalar(path,val,lab,u,dec=2,pct=false){return `<div class="lab">${lab}</div><input class="c w" data-s="${path}" ${pct?'data-pct="1"':''} value="${fD(pct?val*100:val,dec)}" aria-label="${esc(lab)}"><div class="u">${u}</div>`}
+function renderEquip(){
+  const L=S.equip.map((l,j)=>({nome:l.nome,arr:l.mes,path:`equip.${j}.mes`,dec:0}));
+  L.push({nome:'Total',arr:R.g['EQUIPAMENTOS AGRICOLAS'],ro:true,cls:'tot'});
+  document.getElementById('p-equip').innerHTML=cab('Equipamentos agrícolas',sum(R.g['EQUIPAMENTOS AGRICOLAS']),'Manutenção da frota própria (aba Equip Agric): lubrificantes, peças, pneus e serviços de terceiros, mês a mês. O combustível dessa frota está na aba Combustível.')+`<div class="card">${grade('Conta',L,'g')}</div>`;
+}
+function renderFret(){
+  let L=[];
+  S.fretistas.forEach((f,i)=>{
+    const tot=R.fret[i];
+    L.push({nome:f.nome+(f.verba?' · verba (R$)':' · quantidade'),arr:f.verba?f.unit:f.qtd,path:`fretistas.${i}.${f.verba?'unit':'qtd'}`,dec:0,media:!f.verba,cls:'grp'});
+    if(!f.verba)L.push({nome:f.nome+' · R$ por unidade/mês',arr:f.unit,path:`fretistas.${i}.unit`,dec:2,media:true,cls:'sub'});
+  });
+  L.push({nome:'Total fretistas (R$)',arr:R.g.FRETISTAS,ro:true,cls:'tot'});
+  const resumo=S.fretistas.map((f,i)=>`<tr><td>${esc(f.nome)}${f.nova?' <span class="pill ok">incluída</span>':''}</td><td>${f.verba?'<span class="pill al">verba</span>':'<span class="pill ok">qtd × R$</span>'}</td><td class="n">${f.r2526?fR(f.r2526):'—'}</td><td class="n"><b>${fR(sum(R.fret[i]))}</b></td><td class="n">${f.r2526?fP(sum(R.fret[i])/f.r2526-1):'—'}</td><td><button class="btn mini" data-fdel="${i}" aria-label="Remover ${esc(f.nome)}">✕</button></td></tr>`).join('');
+  document.getElementById('p-fret').innerHTML=cab('Fretistas',sum(R.g.FRETISTAS),'Equipamentos de terceiros (aba Fretistas). Onde a planilha informa quantidade, o custo é quantidade × R$ por unidade no mês. Onde só há valor (colhedoras, caçamba, retro, pá carregadeira), a linha é uma verba mensal.')+
+   `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Por categoria</h2><button class="btn pri" id="bAddFret">+ Incluir categoria</button></div><div class="tw"><table><thead><tr><th>Categoria</th><th>Tipo</th><th class="n">25/26 realizado</th><th class="n">26/27</th><th class="n">Δ</th><th></th></tr></thead><tbody>${resumo}</tbody></table></div></div><div class="card">${grade('Categoria',L,'g')}</div>`;
+  ligarFret();
+}
+function ligarFret(){
+  document.getElementById('bAddFret').onclick=formFret;
+  document.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fdel,f=S.fretistas[i];dialog('Remover categoria?',`<p>${esc(f.nome)} · R$ ${fR(sum(R.fret[i]))} sai do orçamento deste cenário.</p>`,[['Cancelar',()=>{}],['Remover',()=>{S.fretistas.splice(i,1);mudou()},true]])});
+}
+function formFret(){
+  dialog('Incluir categoria de fretista',`<div class="form" style="grid-template-columns:auto 1fr">
+    <label class="lab" for="nfN">Categoria</label><input id="nfN" class="c" style="width:100%;text-align:left" placeholder="Ex.: Trator de esteira, Caminhão pipa">
+    <label class="lab" for="nfT">Forma de cálculo</label><select id="nfT" class="c" style="max-width:none"><option value="q">Quantidade × R$ por unidade/mês</option><option value="v">Verba mensal (R$)</option></select>
+    <label class="lab" for="nfQ" id="nfQl">Quantidade por mês</label><input id="nfQ" class="c" value="1">
+    <label class="lab" for="nfU" id="nfUl">R$ por unidade/mês</label><input id="nfU" class="c" value="0,00">
+    <label class="lab" for="nfM">Meses</label><select id="nfM" class="c" style="max-width:none"><option value="sf">Safra (set–mar)</option><option value="es">Entressafra (abr–ago)</option><option value="12">Os 12 meses</option></select>
+  </div><p class="hint">Os valores entram iguais em todos os meses escolhidos; depois dá para ajustar mês a mês na grade. <span id="nfPrev"></span></p><p id="nfE" class="hint" style="color:var(--vermelho)"></p>`,
+  [['Cancelar',()=>{}],['Incluir',()=>{
+    const v=id=>document.getElementById(id).value,e=document.getElementById('nfE');
+    const nome=v('nfN').trim();if(!nome){e.textContent='Informe o nome da categoria.';return false}
+    if(S.fretistas.some(f=>f.nome.toLowerCase()===nome.toLowerCase())){e.textContent='Já existe uma categoria com esse nome.';return false}
+    const verba=v('nfT')==='v',q=verba?1:parseN(v('nfQ')),u=parseN(v('nfU'));
+    if(u<=0||q<=0){e.textContent=verba?'Informe o valor mensal.':'Informe quantidade e R$ por unidade.';return false}
+    const ms=v('nfM'),on=m=>ms==='12'||(ms==='es'?m<5:m>=5);
+    S.fretistas.push({nome,verba,nova:true,r2526:0,qtd:MESES.map((_,m)=>on(m)?q:0),unit:MESES.map((_,m)=>on(m)?u:0)});
+    mudou();toast(`Categoria ${nome} incluída.`);
+  },true]]);
+  const T=document.getElementById('nfT'),prev=()=>{const verba=T.value==='v',q=verba?1:parseN(document.getElementById('nfQ').value),u=parseN(document.getElementById('nfU').value),ms=document.getElementById('nfM').value,n=ms==='12'?12:ms==='es'?5:7;document.getElementById('nfPrev').textContent=`Prévia: R$ ${fR(q*u*n)} no ano.`};
+  T.onchange=()=>{const verba=T.value==='v';document.getElementById('nfQ').style.display=document.getElementById('nfQl').style.display=verba?'none':'';document.getElementById('nfUl').textContent=verba?'Valor mensal (R$)':'R$ por unidade/mês';prev()};
+  ['nfQ','nfU'].forEach(id=>document.getElementById(id).oninput=prev);document.getElementById('nfM').onchange=prev;prev();
+  setTimeout(()=>document.getElementById('nfN')?.focus(),30);
+}
+function renderArrend(){
+  const Ar=S.arrend,tot=sum(R.g['ARREND / PARCERIA']);
+  const var_=Ar.atr.map((a,m)=>m&&Ar.atr[m-1]?(a/Ar.atr[m-1]-1)*100:0);
+  const tP=MESES.map((_,m)=>sum(Ar.unidades.map(u=>u.parceria[m]))),tA=MESES.map((_,m)=>sum(Ar.unidades.map(u=>u.arrend[m])));
+  const vP=MESES.map((_,m)=>sum(R.arrU.map(o=>o.p[m]))),vA=MESES.map((_,m)=>sum(R.arrU.map(o=>o.a[m])));
+  const preco=[{nome:'R$ por kg de ATR',arr:Ar.atr,path:'arrend.atr',dec:4,media:true},
+    {nome:'Variação sobre o mês anterior (%)',arr:var_,ro:true,dec:2,cls:'sub',media:true},
+    {nome:`Preço da cana (R$/t = ATR × ${fD(Ar.kgAtr,2)} kg)`,arr:R.precoCana,ro:true,dec:2,cls:'grp',media:true}];
+  let blocos='';
+  Ar.unidades.forEach((u,k)=>{
+    const o=R.arrU[k],tt=MESES.map((_,m)=>o.p[m]+o.a[m]);
+    const L=[{nome:'Parceria · toneladas',arr:u.parceria,path:`arrend.unidades.${k}.parceria`,dec:2},
+      {nome:'Arrendamento · toneladas',arr:u.arrend,path:`arrend.unidades.${k}.arrend`,dec:2},
+      {nome:'Parceria (R$)',arr:o.p,ro:true,cls:'sub'},{nome:'Arrendamento (R$)',arr:o.a,ro:true,cls:'sub'},
+      {nome:`Total ${u.nome} (R$)`,arr:tt,ro:true,cls:'tot'}];
+    blocos+=`<div class="card"><h2>${esc(u.nome)} · R$ ${fMi(sum(tt))}</h2><p class="hint">${esc(u.locais)}</p>${grade('Linha',L,'g')}</div>`;
+  });
+  const cons=[{nome:'Parceria · toneladas',arr:tP,ro:true,dec:2},{nome:'Arrendamento · toneladas',arr:tA,ro:true,dec:2},
+    {nome:'Parceria (R$)',arr:vP,ro:true},{nome:'Arrendamento (R$)',arr:vA,ro:true},{nome:'Total (R$)',arr:R.g['ARREND / PARCERIA'],ro:true,cls:'tot'}];
+  const tons=sum(tP)+sum(tA);
+  document.getElementById('p-arrend').innerHTML=cab('Arrendamento / parceria',tot,'Aba Parc Arrend: toneladas de parceria e de arrendamento por mês × preço da cana. O preço da cana é o R$ por kg de ATR × kg de ATR por tonelada.')+
+   `<div class="kpis"><div class="kpi"><div class="l">Parceria</div><div class="v">R$ ${fMi(sum(vP))}</div><div class="s">${fR(sum(tP))} t no ano</div></div><div class="kpi"><div class="l">Arrendamento</div><div class="v">R$ ${fMi(sum(vA))}</div><div class="s">${fR(sum(tA))} t no ano</div></div><div class="kpi"><div class="l">Preço médio da cana</div><div class="v">R$ ${fD(tons?tot/tons:0)}/t</div><div class="s">${Ar.unidades.map((u,k)=>`${esc(u.nome)} R$ ${fMi(sum(R.arrU[k].p)+sum(R.arrU[k].a))}`).join(' · ')}</div></div></div>
+   <div class="card"><h2>Preço</h2><div class="form" style="max-width:560px;margin-bottom:10px">${escalar('arrend.kgAtr',Ar.kgAtr,'kg de ATR por tonelada','kg/t',2)}</div>${grade('Linha',preco,'g')}
+   <p class="hint">Na planilha, abril a agosto são valores digitados; de setembro em diante cada mês aplica uma variação sobre o anterior (+10%, +0,1%, +2%, +1%, −5%, −1%, −1%). Aqui os meses são editáveis diretamente.</p></div>`+blocos+
+   `<div class="card"><h2>Consolidado USA + CAM</h2>${grade('Linha',cons,'g')}</div>`;
+}
+function renderForn(){
+  const F=S.fornecedor,T=S.premissas.fornecedorT;
+  const tU=sum(F.entradaUSA),tC=sum(F.entradaCAM),tT=tU+tC,sal=T-tT,sh=tT?tU/tT:0;
+  const tot=sum(R.g['FORNECEDOR DE CANA']),brutoT=sum(R.fornBruto);
+  const totM=MESES.map((_,m)=>F.entradaUSA[m]+F.entradaCAM[m]);
+  const ent=[{nome:'USA · entrada de cana de terceiros (t)',arr:F.entradaUSA,path:'fornecedor.entradaUSA',dec:0},
+    {nome:'CAM · entrada de cana de terceiros (t)',arr:F.entradaCAM,path:'fornecedor.entradaCAM',dec:0},
+    {nome:'Total (t)',arr:totM,ro:true,cls:'tot'},
+    {nome:'% do ano',arr:totM.map(v=>tT?v/tT*100:0),ro:true,dec:2,cls:'sub'}];
+  const preco=[F.linkArrend?{nome:'R$ por kg de ATR (da aba Arrend. / Parceria)',arr:R.fornAtr,ro:true,dec:4,cls:'sub',media:true}:{nome:'R$ por kg de ATR',arr:F.atr,path:'fornecedor.atr',dec:4,media:true},
+    {nome:'ATR kg por t de cana',arr:F.kgAtr,path:'fornecedor.kgAtr',dec:2,media:true},
+    {nome:'R$ por t de cana padrão',arr:R.fornPrecoT,ro:true,dec:2,cls:'grp',media:true}];
+  const bloco=(nome,tons,b,sb,key)=>{
+    const t=tons,tt=b.map((v,m)=>v+sb[m]),q=sum(t);
+    const L=[{nome:'Entrada de cana de terceiros (t)',arr:t,ro:true},{nome:'R$ por kg de ATR',arr:R.fornAtr,ro:true,dec:4,cls:'sub',media:true},{nome:'ATR kg/t',arr:F.kgAtr,ro:true,dec:2,cls:'sub',media:true},{nome:'R$ cana padrão (R$/t)',arr:R.fornPrecoT,ro:true,dec:2,cls:'sub',media:true},
+      {nome:'R$ bruto',arr:b,ro:true},{nome:'Subsídio (% sobre o R$ bruto)',arr:F[key].map(v=>v*100),path:'fornecedor.'+key,dec:4,media:true},{nome:'Subsídio (R$)',arr:sb,ro:true},{nome:'Total (R$)',arr:tt,ro:true,cls:'tot'}];
+    return `<div class="card"><h2>${nome} · R$ ${fMi(sum(tt))}</h2><p class="hint">${fR(q)} t (${fD(tT?q/tT*100:0,2)}% da cana de fornecedor) · custo bruto R$ ${fD(q?sum(b)/q:0)}/t · total R$ ${fD(q?sum(tt)/q:0)}/t</p>${grade('Linha',L,'pctsub')}</div>`;
+  };
+  const cons=[{nome:'Entrada de cana de terceiros (t)',arr:R.fornT,ro:true},{nome:'R$ bruto',arr:R.fornBruto,ro:true},{nome:'Subsídio',arr:R.fornSub,ro:true},{nome:'Total (R$)',arr:R.g['FORNECEDOR DE CANA'],ro:true,cls:'tot'}];
+  const ok=Math.abs(sal)<=0.5;
+  const saldoH=`<div class="row" style="margin:8px 0"><span class="pill ${ok?'ok':'cr'}">${ok?'Fecha com as premissas':(sal>0?'Faltam ':'Sobram ')+fR(Math.abs(sal))+' t'}</span><span class="hint">USA ${fR(tU)} t + CAM ${fR(tC)} t = ${fR(tT)} t · premissas ${fR(T)} t</span>${ok?'':'<button class="btn mini" id="bFornSaldo">Distribuir o saldo</button>'}</div>`;
+  document.getElementById('p-forn').innerHTML=cab('Cana de fornecedor',tot,`Aba Fornec Cana Preço ATR: toneladas × (R$ por kg de ATR × ATR kg/t) + subsídio. A entrada de cana de terceiros de USA e CAM é informada mês a mês e precisa fechar com a cana de fornecedor das premissas (${fR(T)} t). Entra no total do orçamento, mas não no custo da cana própria.`)+
+   `<div class="kpis"><div class="kpi ${ok?'':'warn'}"><div class="l">Cana prevista</div><div class="v">${fR(tT)} t</div><div class="s">USA ${fR(tU)} t · CAM ${fR(tC)} t</div></div><div class="kpi"><div class="l">Custo bruto por t</div><div class="v">R$ ${fD(tT?brutoT/tT:0)}</div><div class="s">R$ bruto ${fMi(brutoT)}</div></div><div class="kpi"><div class="l">Custo total por t (com subsídio)</div><div class="v">R$ ${fD(tT?tot/tT:0)}</div><div class="s">subsídio R$ ${fMi(sum(R.fornSub))}</div></div><div class="kpi"><div class="l">USA / CAM</div><div class="v">R$ ${fMi(tot*sh)} / ${fMi(tot*(1-sh))}</div><div class="s">${fD(sh*100,2)}% / ${fD((1-sh)*100,2)}% das toneladas</div></div></div>
+   <div class="card"><h2>Entrada de cana de terceiros</h2>${saldoH}${grade('Linha',ent,'g')}<p class="hint">Se um mês passar do que falta para fechar as premissas, o valor é limitado ao saldo. Se a cana de fornecedor mudar nas premissas, os meses de USA e CAM são reajustados na mesma proporção.</p></div>
+   <div class="card"><h2>Preço</h2>
+   <label class="toggle" style="margin-bottom:8px"><input type="checkbox" id="chkFornLink" ${F.linkArrend?'checked':''}> Usar o R$ por kg de ATR da aba Arrend. / Parceria (como na planilha)</label>${grade('Linha',preco,'g')}</div>`+
+   bloco('USA',R.fornTU,R.fornBU,R.fornSU,'subUSA')+bloco('CAM',R.fornTC,R.fornBC,R.fornSC,'subCAM')+`<div class="card"><h2>Consolidado USA + CAM</h2>${grade('Linha',cons,'g')}</div>`;
+  document.getElementById('chkFornLink').onchange=e=>{F.linkArrend=e.target.checked;if(!F.linkArrend)F.atr=S.arrend.atr.slice();mudou()};
+  const bs=document.getElementById('bFornSaldo');
+  if(bs)bs.onclick=()=>{const tot0=sum(F.entradaUSA)+sum(F.entradaCAM),alvo=S.premissas.fornecedorT;
+    if(tot0>0){const f=alvo/tot0;F.entradaUSA=F.entradaUSA.map(x=>x*f);F.entradaCAM=F.entradaCAM.map(x=>x*f)}else{SF.forEach(m=>{F.entradaUSA[m]=alvo*0.5/7;F.entradaCAM[m]=alvo*0.5/7})}
+    mudou();toast('Saldo distribuído na proporção dos meses informados.')};
+}
+function renderAloj(){
+  const A=S.aloj,tb=sum(R.alojBruto),noOrc=sum(R.g.ALOJAMENTOS);
+  const inc=m=>m<5||A.somarSafra;
+  const resumo=A.lista.map((a,i)=>{const o=R.alojL[i],t=sum(o.tot),e=sum(o.tot.filter((_,m)=>inc(m))),pico=Math.max(...a.qtd);
+    return `<tr><td>${esc(a.nome)}</td><td>${esc(a.unid)}</td><td class="n">${fR(pico)}</td><td class="n">${fR(t)}</td><td class="n"><b>${fR(e)}</b></td><td class="n">${fD(tb?t/tb*100:0,1)}%</td></tr>`}).join('')+
+    `<tr class="tot"><td>Total</td><td></td><td class="n">${fR(sum(A.lista.map(a=>Math.max(...a.qtd))))}</td><td class="n">${fR(tb)}</td><td class="n">${fR(noOrc)}</td><td class="n">100%</td></tr>`;
+  const blocos=A.lista.map((a,i)=>{const o=R.alojL[i];
+    const L=[{nome:'Quantidade de alojados',arr:a.qtd,path:`aloj.lista.${i}.qtd`,dec:0,media:true},
+      {nome:'Alimentação (R$)',arr:o.al,ro:true,cls:'sub'},{nome:'Demais custos por cortador (R$)',arr:o.de,ro:true,cls:'sub'},
+      {nome:'Serviços (R$)',arr:a.servicos,path:`aloj.lista.${i}.servicos`,dec:0},{nome:'Pessoal (R$)',arr:a.pessoal,path:`aloj.lista.${i}.pessoal`,dec:0},
+      {nome:'Diversos (R$)',arr:a.diversos,path:`aloj.lista.${i}.diversos`,dec:0},{nome:`Total ${a.nome} (R$)`,arr:o.tot,ro:true,cls:'tot'}];
+    return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(a.nome)} · ${esc(a.unid)} · R$ ${fMi(sum(o.tot))}</h2><button class="btn mini" data-aldel="${i}" aria-label="Remover ${esc(a.nome)}">✕ Remover</button></div>
+      <div class="form" style="max-width:600px;margin:10px 0">${escalar(`aloj.lista.${i}.alim`,a.alim,'Alimentação por alojado/mês','R$')}${escalar(`aloj.lista.${i}.demais`,a.demais,'Demais custos por alojado/mês','R$')}</div>${grade('Linha',L,'g')}</div>`}).join('');
+  document.getElementById('p-aloj').innerHTML=cab('Alojamentos',noOrc,'Aba Alojam: um bloco por alojamento. Alimentação e demais custos = alojados × R$ por alojado/mês; serviços, pessoal e diversos entram como valores mensais. Os valores iniciais são os totais da planilha divididos pelos pesos de cada alojamento (coluna A da aba Alojam).')+
+   `<div class="card"><label class="toggle"><input type="checkbox" id="chkAlojSafra" ${A.somarSafra?'checked':''}> Somar os meses de safra (set–mar) no orçamento</label><p class="hint">O Resumo da planilha só soma abril a agosto. Desligado, a safra (R$ ${fMi(sum(SF.map(m=>R.alojBruto[m])))}) fica calculada mas fora do total.</p></div>
+   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Por alojamento</h2><button class="btn pri" id="bAddAloj">+ Incluir alojamento</button></div>
+   <div class="tw"><table><thead><tr><th>Alojamento</th><th>Unidade</th><th class="n">Pico de alojados</th><th class="n">Calculado (12 meses)</th><th class="n">No orçamento</th><th class="n">% do total</th></tr></thead><tbody>${resumo}</tbody></table></div></div>`+blocos+
+   `<div class="card"><h2>Consolidado</h2>${grade('Linha',[{nome:'Custo calculado (R$)',arr:R.alojBruto,ro:true,cls:'grp'},{nome:'Entra no orçamento (R$)',arr:R.g.ALOJAMENTOS,ro:true,cls:'tot'}],'g')}</div>`;
+  document.getElementById('chkAlojSafra').onchange=e=>{S.aloj.somarSafra=e.target.checked;mudou()};
+  document.querySelectorAll('[data-aldel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.aldel,a=S.aloj.lista[i];dialog('Remover alojamento?',`<p>${esc(a.nome)} · R$ ${fR(sum(R.alojL[i].tot))} calculados sai deste cenário.</p>`,[['Cancelar',()=>{}],['Remover',()=>{S.aloj.lista.splice(i,1);mudou()},true]])});
+  document.getElementById('bAddAloj').onclick=()=>{dialog('Incluir alojamento',`<div class="form" style="grid-template-columns:auto 1fr">
+    <label class="lab" for="naN">Nome</label><input id="naN" class="c" style="width:100%;text-align:left" placeholder="Ex.: Feliz Deserto">
+    <label class="lab" for="naU">Unidade</label><select id="naU" class="c"><option>USA</option><option>CAM</option></select>
+    <label class="lab" for="naQ">Alojados por mês na safra</label><input id="naQ" class="c" value="0"></div>
+    <p class="hint">Alimentação e demais custos por alojado começam iguais aos do primeiro alojamento da lista; dá para mudar depois.</p><p id="naE" class="hint" style="color:var(--vermelho)"></p>`,
+    [['Cancelar',()=>{}],['Incluir',()=>{const n=document.getElementById('naN').value.trim(),e=document.getElementById('naE');
+      if(!n){e.textContent='Informe o nome.';return false}if(S.aloj.lista.some(a=>a.nome.toLowerCase()===n.toLowerCase())){e.textContent='Já existe um alojamento com esse nome.';return false}
+      const q=parseN(document.getElementById('naQ').value),ref=S.aloj.lista[0]||BASE.aloj.lista[0];
+      S.aloj.lista.push({nome:n,unid:document.getElementById('naU').value,qtd:MESES.map((_,m)=>m>=5?q:0),alim:ref.alim,demais:ref.demais,servicos:Array(12).fill(0),pessoal:Array(12).fill(0),diversos:Array(12).fill(0)});
+      mudou();toast(`Alojamento ${n} incluído.`)},true]]);setTimeout(()=>document.getElementById('naN')?.focus(),30)};
+}
+function renderAdm(){
+  const tot=sum(R.g['ADM AGRICOLA']);let h='';
+  ['USA','CAM'].forEach(u=>{
+    const lin=S.adm.map((x,j)=>({x,j})).filter(o=>o.x.unid===u);
+    const t=MESES.map((_,m)=>sum(lin.map(o=>o.x.mes[m])));
+    const L=lin.map(({x,j})=>({nome:x.conta,arr:x.mes,path:`adm.${j}.mes`,dec:0}));
+    L.push({nome:`Total ${u} (R$)`,arr:t,ro:true,cls:'tot'});
+    h+=`<div class="card"><h2>ADM agrícola ${u} · R$ ${fMi(sum(t))} · ${fD(tot?sum(t)/tot*100:0,1)}%</h2>${grade('Conta',L,'g')}</div>`;
+  });
+  const contas=['Pessoal','Serviços','E.P.I.','Material','Diversos'];
+  const porConta=contas.map(c=>`<span class="pill ok">${c}: R$ ${fMi(sum(S.adm.filter(x=>x.conta===c).map(x=>sum(x.mes))))}</span>`).join(' ');
+  const cons=contas.map(c=>({nome:c,arr:MESES.map((_,m)=>sum(S.adm.filter(x=>x.conta===c).map(x=>x.mes[m]))),ro:true}));
+  cons.push({nome:'Total (R$)',arr:R.g['ADM AGRICOLA'],ro:true,cls:'tot'});
+  document.getElementById('p-adm').innerHTML=cab('ADM agrícola',tot,'Cinco contas por empresa, mês a mês: Pessoal, Serviços, E.P.I., Material e Diversos. Os valores iniciais vêm da aba Adm Agricola da planilha (custos diretos + controles agrícolas de cada empresa, realizado de 25/26 mês a mês). E.P.I. começa zerado.')+
+   `<div class="card"><div class="row">${porConta}</div></div>`+h+`<div class="card"><h2>Consolidado USA + CAM</h2>${grade('Conta',cons,'g')}</div>`;
+}
+function renderCapex(){
+  const C=S.capex,tot=sum(R.g.CAPEX);
+  const nat=[...new Set(C.map(c=>c.natureza).concat(BASE.capexRef.map(c=>c.natureza)))].filter(Boolean);
+  const vI=c=>c.incluir?c.qtd*c.unit:0;
+  const linha=(c,i)=>`<tr class="${c.incluir?'':'sub'}"><td><input type="checkbox" data-cx="${i}" data-f="incluir" ${c.incluir?'checked':''} aria-label="Incluir ${esc(c.desc)}"></td>
+    <td><input class="c" style="width:200px;text-align:left" data-cx="${i}" data-f="desc" value="${esc(c.desc)}" aria-label="Descrição"></td>
+    <td><input class="c" style="width:170px;text-align:left" data-cx="${i}" data-f="aplic" value="${esc(c.aplic)}" aria-label="Aplicação"></td>
+    <td><input class="c" style="width:140px;text-align:left" data-cx="${i}" data-f="natureza" value="${esc(c.natureza)}" list="dlNat" aria-label="Natureza"></td>
+    <td><select class="c" data-cx="${i}" data-f="unid" aria-label="Empresa"><option ${c.unid==='USA'?'selected':''}>USA</option><option ${c.unid==='CAM'?'selected':''}>CAM</option></select></td>
+    <td><select class="c" data-cx="${i}" data-f="mes" aria-label="Mês previsto">${MESES.map((m,k)=>`<option value="${k}" ${k===c.mes?'selected':''}>${m}</option>`).join('')}</select></td>
+    <td class="n"><input class="c s" data-cx="${i}" data-f="qtd" value="${fD(c.qtd,c.qtd%1?1:0)}" aria-label="Quantidade"></td>
+    <td class="n"><input class="c w" data-cx="${i}" data-f="unit" value="${fD(c.unit,0)}" aria-label="R$ unitário"></td>
+    <td class="n"><b>${fR(c.qtd*c.unit)}</b></td><td>${c.origem==='incluido'?'<span class="pill ok">incluído</span> ':''}${c.obs?`<span class="pill al">${esc(c.obs)}</span>`:''}</td>
+    <td><button class="btn mini" data-cxdel="${i}" aria-label="Remover ${esc(c.desc)}">✕</button></td></tr>`;
+  const hdr='<tr><th>Entra</th><th>Descrição</th><th>Aplicação</th><th>Natureza</th><th>Empresa</th><th>Mês</th><th class="n">Qtd</th><th class="n">R$ unitário</th><th class="n">R$ total</th><th>Obs.</th><th></th></tr>';
+  let corpo='';
+  ['USA','CAM'].forEach(u=>{const it=C.map((c,i)=>({c,i})).filter(o=>o.c.unid===u);if(!it.length)return;
+    corpo+=`<tr class="grp"><td colspan="11">${u} · R$ ${fR(sum(it.map(o=>vI(o.c))))} no orçamento · ${it.length} itens</td></tr>`+it.map(o=>linha(o.c,o.i)).join('')});
+  const vazio=`<tr><td colspan="11"><div style="padding:22px 8px;white-space:normal;max-width:70ch"><b style="font:700 15px var(--font-num)">Nenhum investimento no orçamento</b><p class="hint">Comece por <b>+ Incluir investimento</b>: escolha o item, a natureza, a empresa, o mês previsto, a quantidade e o R$ unitário. Se preferir partir do orçamento anterior, use <b>Carregar da planilha 26/27</b> para trazer os ${BASE.capexRef.length} itens da aba Invest. de uma vez.</p><div class="row"><button class="btn pri" data-cxempty="add">+ Incluir investimento</button><button class="btn" data-cxempty="load">Carregar da planilha 26/27</button></div></div></td></tr>`;
+  const porNat=nat.map(n=>[n,sum(C.filter(c=>c.natureza===n).map(vI))]).filter(x=>x[1]>0).map(([n,v])=>`<span class="pill ok">${esc(n)}: R$ ${fMi(v)}</span>`).join(' ');
+  const excl=sum(C.filter(c=>!c.incluir).map(c=>c.qtd*c.unit));
+  const porMes=['USA','CAM'].map(u=>({nome:`${u} (R$)`,arr:MESES.map((_,m)=>sum(C.filter(c=>c.unid===u&&c.mes===m).map(vI))),ro:true,cls:'grp'}));
+  porMes.push({nome:'Total (R$)',arr:R.g.CAPEX,ro:true,cls:'tot'});
+  const tU=sum(C.filter(c=>c.unid==='USA').map(vI)),tC=sum(C.filter(c=>c.unid==='CAM').map(vI));
+  document.getElementById('p-capex').innerHTML=cab('Investimentos (CAPEX)',tot,`Mês previsto × quantidade × R$ unitário, por empresa. Itens desmarcados não entram no orçamento${excl?` (hoje R$ ${fMi(excl)} desmarcados)`:''}.`)+
+   `<div class="kpis"><div class="kpi"><div class="l">USA</div><div class="v">R$ ${fMi(tU)}</div><div class="s">${C.filter(c=>c.unid==='USA').length} itens</div></div><div class="kpi"><div class="l">CAM</div><div class="v">R$ ${fMi(tC)}</div><div class="s">${C.filter(c=>c.unid==='CAM').length} itens</div></div></div>
+   <div class="card"><div class="row" style="justify-content:space-between"><div class="row">${porNat||'<span class="hint">Sem itens no orçamento.</span>'}</div><div class="row"><button class="btn pri" id="bAddCx">+ Incluir investimento</button><button class="btn" id="bCadCx">Cadastrar item</button><button class="btn" id="bLoadCx">Carregar da planilha 26/27</button></div></div></div>
+   <div class="card"><datalist id="dlNat">${nat.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><div class="tw"><table><thead>${hdr}</thead><tbody>${corpo||vazio}</tbody></table></div></div>
+   <div class="card"><h2>Por mês e empresa</h2>${grade('Linha',porMes,'g')}</div>`+
+   ((S.capexCad||[]).length?`<div class="card"><h2>Itens cadastrados · ${S.capexCad.length}</h2><div class="tw"><table><thead><tr><th>Descrição</th><th>Natureza</th><th>Aplicação padrão</th><th class="n">R$ unitário de referência</th><th></th></tr></thead><tbody>${S.capexCad.map((c,k)=>`<tr><td>${esc(c.desc)}</td><td>${esc(c.natureza)}</td><td>${esc(c.aplic||'—')}</td><td class="n">${fR(c.unit)}</td><td><button class="btn mini" data-kcdel="${k}" aria-label="Remover cadastro ${esc(c.desc)}">✕</button></td></tr>`).join('')}</tbody></table></div><p class="hint">Remover um cadastro não remove os investimentos já incluídos com ele.</p></div>`:'');
+  document.getElementById('bAddCx').onclick=formCapex;
+  document.getElementById('bLoadCx').onclick=carregarCapex;
+  document.getElementById('bCadCx').onclick=formCadCapex;
+  document.querySelectorAll('[data-kcdel]').forEach(b=>b.onclick=()=>{S.capexCad.splice(+b.dataset.kcdel,1);mudou()});
+  document.querySelectorAll('[data-cxempty]').forEach(b=>b.onclick=()=>b.dataset.cxempty==='add'?formCapex():carregarCapex());
+  document.querySelectorAll('[data-cxdel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cxdel;dialog('Remover item?',`<p>${esc(S.capex[i].desc)} · ${esc(S.capex[i].unid)} · R$ ${fR(S.capex[i].qtd*S.capex[i].unit)}</p>`,[['Cancelar',()=>{}],['Remover',()=>{S.capex.splice(i,1);mudou()},true]])});
+}
+function carregarCapex(){
+  const faltam=BASE.capexRef.filter(b=>!S.capex.some(x=>x.id===b.id));
+  const aplicar=modo=>{if(modo==='sub')S.capex=clone(BASE.capexRef);else S.capex=S.capex.concat(clone(faltam));mudou();toast(`${modo==='sub'?BASE.capexRef.length:faltam.length} itens da planilha carregados.`)};
+  if(!S.capex.length){aplicar('sub');return}
+  dialog('Carregar investimentos da planilha 26/27',`<p>Já há ${S.capex.length} itens neste orçamento. ${faltam.length} itens da planilha ainda não estão nele.</p>`,[['Cancelar',()=>{}],['Substituir tudo',()=>aplicar('sub')],['Adicionar os que faltam',()=>aplicar('add'),true]]);
+}
+function capexCatalogo(){
+  const m=new Map();
+  BASE.capexRef.forEach(c=>{if(c.desc&&!m.has(c.desc))m.set(c.desc,{desc:c.desc,natureza:c.natureza,aplic:c.aplic,unit:c.unit,origem:'planilha'})});
+  (S.capexCad||[]).forEach(c=>m.set(c.desc,Object.assign({origem:'cadastro'},c)));
+  return [...m.values()].sort((a,b)=>a.desc.localeCompare(b.desc,'pt-BR'));
+}
+function capexNaturezas(){return [...new Set(BASE.capexRef.map(c=>c.natureza).concat(S.capex.map(c=>c.natureza),(S.capexCad||[]).map(c=>c.natureza)))].filter(Boolean).sort()}
+function capexAplicacoes(){return [...new Set(BASE.capexRef.map(c=>c.aplic).concat(S.capex.map(c=>c.aplic),(S.capexCad||[]).map(c=>c.aplic)))].filter(Boolean).sort()}
+function formCadCapex(){
+  dialog('Cadastrar item de investimento',`<div class="form" style="grid-template-columns:auto 1fr">
+    <label class="lab" for="kcD">Descrição</label><input id="kcD" class="c" style="width:100%;text-align:left" placeholder="Ex.: Plantadora 2 linhas">
+    <label class="lab" for="kcN">Natureza</label><input id="kcN" class="c" style="width:100%;text-align:left" list="kcNl" placeholder="Escolha ou digite"><datalist id="kcNl">${capexNaturezas().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    <label class="lab" for="kcA">Aplicação padrão</label><input id="kcA" class="c" style="width:100%;text-align:left" list="kcAl" placeholder="Opcional"><datalist id="kcAl">${capexAplicacoes().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    <label class="lab" for="kcP">R$ unitário de referência</label><input id="kcP" class="c" value="0">
+  </div><p class="hint">O item passa a aparecer na lista de "+ Incluir investimento", com natureza, aplicação e preço sugeridos. Fica guardado neste cenário.</p><p id="kcE" class="hint" style="color:var(--vermelho)"></p>`,
+  [['Cancelar',()=>{}],['Cadastrar',()=>{
+    const v=id=>document.getElementById(id).value.trim(),e=document.getElementById('kcE'),desc=v('kcD');
+    if(!desc){e.textContent='Informe a descrição.';return false}
+    if(capexCatalogo().some(c=>c.desc.toLowerCase()===desc.toLowerCase())){e.textContent='Já existe um item com essa descrição.';return false}
+    if(!v('kcN')){e.textContent='Informe a natureza.';return false}
+    S.capexCad=(S.capexCad||[]).concat([{desc,natureza:v('kcN'),aplic:v('kcA'),unit:parseN(v('kcP'))}]);mudou();toast(`Item ${desc} cadastrado. Agora ele aparece em "+ Incluir investimento".`);
+  },true]]);setTimeout(()=>document.getElementById('kcD')?.focus(),30);
+}
+function formCapex(){
+  const cat=capexCatalogo();
+  dialog('Incluir investimento',`<div class="form" style="grid-template-columns:auto 1fr">
+    <label class="lab" for="ncD">Item</label><input id="ncD" class="c" style="width:100%;text-align:left" list="ncDl" placeholder="Escolha da lista ou digite"><datalist id="ncDl">${cat.map(c=>`<option value="${esc(c.desc)}">${c.origem==='cadastro'?'cadastrado':esc(c.natureza)}</option>`).join('')}</datalist>
+    <label class="lab" for="ncN">Natureza</label><input id="ncN" class="c" style="width:100%;text-align:left" list="ncNl" placeholder="Escolha ou digite"><datalist id="ncNl">${capexNaturezas().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    <label class="lab" for="ncA">Aplicação</label><input id="ncA" class="c" style="width:100%;text-align:left" list="ncAl" placeholder="Escolha ou digite"><datalist id="ncAl">${capexAplicacoes().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    <label class="lab" for="ncU">Empresa</label><select id="ncU" class="c"><option>USA</option><option>CAM</option></select>
+    <label class="lab" for="ncM">Mês previsto</label><select id="ncM" class="c">${MESES.map((m,k)=>`<option value="${k}" ${k===4?'selected':''}>${m}</option>`).join('')}</select>
+    <label class="lab" for="ncQ">Quantidade</label><input id="ncQ" class="c" value="1">
+    <label class="lab" for="ncP">R$ unitário</label><input id="ncP" class="c" value="0">
+    <label class="lab" for="ncO">Observação</label><input id="ncO" class="c" style="width:100%;text-align:left" placeholder="Opcional">
+  </div><p class="hint"><span id="ncS">Todos os campos são editáveis. Ao escolher um item conhecido, natureza, aplicação e preço são sugeridos e podem ser alterados.</span> <span id="ncPrev"></span></p>
+  <label class="toggle"><input type="checkbox" id="ncCad"> Cadastrar este item para usar de novo (se ainda não existir)</label><p id="ncE" class="hint" style="color:var(--vermelho)"></p>`,
+  [['Cancelar',()=>{}],['Incluir',()=>{
+    const v=id=>document.getElementById(id).value.trim(),e=document.getElementById('ncE');
+    const desc=v('ncD'),natureza=v('ncN'),q=parseN(v('ncQ')),p=parseN(v('ncP'));
+    if(!desc){e.textContent='Informe o item.';return false}if(!natureza){e.textContent='Informe a natureza.';return false}
+    if(q<=0||p<=0){e.textContent='Informe quantidade e R$ unitário.';return false}
+    if(document.getElementById('ncCad').checked&&!capexCatalogo().some(c=>c.desc.toLowerCase()===desc.toLowerCase()))S.capexCad=(S.capexCad||[]).concat([{desc,natureza,aplic:v('ncA'),unit:p}]);
+    S.capex.push({id:'nc'+Date.now().toString(36),origem:'incluido',desc,aplic:v('ncA'),natureza,unid:v('ncU'),mes:+v('ncM'),qtd:q,unit:p,incluir:true,obs:v('ncO')});
+    mudou();toast(`${desc} incluído: R$ ${fR(q*p)}.`);
+  },true]]);
+  const D=document.getElementById('ncD');
+  const prev=()=>{document.getElementById('ncPrev').textContent=`Total: R$ ${fR(parseN(document.getElementById('ncQ').value)*parseN(document.getElementById('ncP').value))}.`};
+  D.onchange=()=>{const r=capexCatalogo().find(c=>c.desc===D.value);if(r){document.getElementById('ncN').value=r.natureza||'';document.getElementById('ncA').value=r.aplic||'';if(r.unit)document.getElementById('ncP').value=fD(r.unit,2);toast('Natureza, aplicação e preço sugeridos; edite se precisar.')}prev()};
+  ['ncQ','ncP'].forEach(id=>document.getElementById(id).oninput=prev);prev();setTimeout(()=>D.focus(),30);
+}
+function renderAlertas(){
+  const A=alertas(S,R);
+  document.getElementById('p-alertas').innerHTML=`<div class="card"><h2>O que conferir · ${A.length} alertas</h2><div class="alerts">${A.map(a=>`<div class="alert ${a.n==='cr'?'cr':''}"><b>${esc(a.t)}</b>${esc(a.m)}</div>`).join('')}</div></div>`;
+}
+
+/* ---------- EDIÇÃO ---------- */
+function setPath(obj,path,val){const ks=path.split('.');let o=obj;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}
+function mudou(){dirty=true;render()}
+document.querySelector('main').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.p){let v=parseN(t.value);if(t.dataset.p==='pManual')v=v/100;
+    if(t.dataset.p==='fornecedorT'){const F=S.fornecedor,old=sum(F.entradaUSA)+sum(F.entradaCAM);if(old>0){const f=v/old;F.entradaUSA=F.entradaUSA.map(x=>x*f);F.entradaCAM=F.entradaCAM.map(x=>x*f)}else{SF.forEach(m=>{F.entradaUSA[m]=v*0.5/7;F.entradaCAM[m]=v*0.5/7})}toast('Entrada de cana de terceiros (USA e CAM) reajustada para fechar '+fR(v)+' t.')}
+    setPath(S.premissas,t.dataset.p,v);return mudou()}
+  if(t.dataset.i!=null&&t.dataset.f){const x=S.insumos[+t.dataset.i],f=t.dataset.f;
+    if(f==='driver'){const atual=R.ins[+t.dataset.i].area;x.driver=t.value;
+      if(t.value==='fixa'){x.areaFixa=atual}else{const a=driverArea(t.value,S.premissas,R.d);x.cob=a?atual/a:1}}
+    else if(f==='cob')x.cob=parseN(t.value)/100; else x[f]=parseN(t.value);
+    return mudou()}
+  if(t.dataset.g){const path=t.dataset.path+'.'+t.dataset.m;let v=parseN(t.value);if(t.dataset.g==='pct'||t.dataset.g==='pctsub')v=v/100;
+    if(t.dataset.path==='fornecedor.entradaUSA'||t.dataset.path==='fornecedor.entradaCAM'){
+      const F=S.fornecedor,m=+t.dataset.m,k=t.dataset.path.split('.')[1],T=S.premissas.fornecedorT;
+      if(v<0)v=0;const outros=sum(F.entradaUSA)+sum(F.entradaCAM)-F[k][m],max=Math.max(0,T-outros);
+      if(v>max+0.5){v=max;toast(`Limitado a ${fR(max)} t: a entrada não pode passar das ${fR(T)} t das premissas.`)}}setPath(S,path,v);return mudou()}
+  if(t.dataset.s){let v=parseN(t.value);if(t.dataset.pct)v=v/100;setPath(S,t.dataset.s,v);return mudou()}
+  if(t.dataset.cx!=null){const c=S.capex[+t.dataset.cx],f=t.dataset.f;if(f==='incluir')c.incluir=t.checked;else if(f==='unid')c.unid=t.value;else if(f==='mes')c.mes=+t.value;else if(f==='qtd'||f==='unit')c[f]=parseN(t.value);else c[f]=t.value;return mudou()}
+});
+
+/* ---------- CENÁRIOS (db por usuário, com reserva no navegador) ---------- */
+let DB=null,UID=null;
+const LSK='orcAgricolaCASA.cenarios';
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3200)}
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LSK)||'{}')}catch(_){return {}}}
+function lsSave(){try{localStorage.setItem(LSK,JSON.stringify(cenarios))}catch(_){}}
+function renderCenSel(){
+  const sel=document.getElementById('cenSel');
+  sel.innerHTML=`<option value="planilha">Novo orçamento</option>`+Object.entries(cenarios).sort((a,b)=>(b[1].atualizado||'').localeCompare(a[1].atualizado||'')).map(([k,c])=>`<option value="${esc(k)}">${esc(c.nome)}</option>`).join('');
+  sel.value=cenAtual in cenarios||cenAtual==='planilha'?cenAtual:'planilha';
+}
+async function gravar(id){
+  const c=cenarios[id];
+  lsSave();
+  if(DB&&UID){try{await DB.collection('data/users/'+UID).doc(id).set({nome:c.nome,atualizado:c.atualizado,incluirForn:!!c.incluirForn,state:JSON.stringify(c.state)});return 'conta'}catch(e){return 'navegador'}}
+  return 'navegador';
+}
+async function salvarComo(nome){
+  const id='c'+Date.now().toString(36);
+  cenarios[id]={nome,atualizado:new Date().toISOString(),incluirForn,state:clone(S)};
+  cenAtual=id;dirty=false;const onde=await gravar(id);renderCenSel();render();toast(`Cenário "${nome}" salvo (${onde==='conta'?'na sua conta':(NATIVO?'neste aparelho':'neste navegador')}).`);
+}
+document.getElementById('bSave').onclick=async()=>{
+  if(cenAtual==='planilha'){pedirNome();return}
+  const c=cenarios[cenAtual];c.state=clone(S);c.incluirForn=incluirForn;c.atualizado=new Date().toISOString();dirty=false;const onde=await gravar(cenAtual);render();toast(`"${c.nome}" atualizado (${onde==='conta'?'na sua conta':(NATIVO?'neste aparelho':'neste navegador')}).`);
+};
+document.getElementById('bSaveAs').onclick=()=>pedirNome();
+function dialog(titulo,html,acoes){const d=document.getElementById('dlg');document.getElementById('dlgT').textContent=titulo;document.getElementById('dlgB').innerHTML=html;const a=document.getElementById('dlgA');a.innerHTML='';acoes.forEach(([l,fn,pri])=>{const b=document.createElement('button');b.className='btn'+(pri?' pri':'');b.textContent=l;b.onclick=()=>{if(fn()!==false)d.close()};a.appendChild(b)});d.showModal()}
+function pedirNome(){dialog('Salvar cenário',`<label for="nomeC" class="hint">Nome do cenário</label><input id="nomeC" class="c" style="width:100%;text-align:left" value="${esc(cenAtual!=='planilha'&&cenarios[cenAtual]?cenarios[cenAtual].nome+' (cópia)':'Cenário '+new Date().toLocaleDateString('pt-BR'))}">`,[['Cancelar',()=>{}],['Salvar',()=>{const n=document.getElementById('nomeC').value.trim();if(!n)return false;salvarComo(n)},true]]);setTimeout(()=>{const i=document.getElementById('nomeC');if(i){i.focus();i.select()}},30)}
+document.getElementById('cenSel').onchange=e=>{
+  const v=e.target.value;
+  const go=()=>{cenAtual=v;if(v==='planilha'){S=clone(BASE);incluirForn=true}else{S=migrar(clone(cenarios[v].state));incluirForn=true}dirty=false;if(compararCom===v)compararCom='';render()};
+  if(dirty)dialog('Descartar alterações?','<p>Há alterações não salvas neste cenário.</p>',[['Cancelar',()=>{renderCenSel()}],['Descartar e trocar',go,true]]);else go();
+};
+document.getElementById('bReset').onclick=()=>dialog('Começar do zero?','<p>A aba Insumos fica vazia e as demais abas voltam aos valores da planilha 26/27. Cenários salvos não são apagados.</p>',[['Cancelar',()=>{}],['Começar do zero',()=>{S=clone(BASE);cenAtual='planilha';incluirForn=true;dirty=false;filtroIns={etapa:'',grupo:'',q:''};renderCenSel();render()},true]]);
+
+/* ---------- EXPORTAÇÃO ---------- */
+let DL=null;
+function csvResumo(){
+  const g=R.g,n=v=>fD(v,2);
+  const lin=[['Grupo',...MESES,'Entressafra','Safra','Total'].join(';')];
+  const add=(nome,a)=>lin.push([nome,...a.map(n),n(sum(ES.map(m=>a[m]))),n(sum(SF.map(m=>a[m]))),n(sum(a))].join(';'));
+  LINHAS.forEach(L=>{add(L.nome,g[L.k]);if(L.filhos)L.filhos.forEach(f=>add('  '+f,g[f]))});
+  add('Total do custo da cana própria',g.TOTAL_SEM_FORN);add('Total do orçamento (cana própria + fornecedor)',g.TOTAL);add('Investimentos (CAPEX)',g.CAPEX);add('Total com CAPEX',g.TOTAL_CAPEX);
+  return '﻿'+lin.join('\r\n');
+}
+function csvInsumos(){
+  const n=v=>fD(v,4);
+  const lin=[['Etapa','Classe','Código','Produto','Grupo','Un','Dose','Área base','Cobertura','Área (ha)','Quantidade','Preço usado',...MESES,'Total'].join(';')];
+  R.ins.forEach(r=>{const x=r.x;lin.push([x.etapa,x.classe,x.cod||'',x.produto,x.grupo,x.un,n(x.dose),driverLabel(x.driver),x.driver==='fixa'?'':n(x.cob),n(r.area),n(r.qtd),n(r.preco),...r.mes.map(v=>fD(v,2)),fD(r.total,2)].map(v=>String(v).replace(/;/g,',')).join(';'))});
+  return '﻿'+lin.join('\r\n');
+}
+function nomeArq(){const c=cenAtual==='planilha'?'planilha':(cenarios[cenAtual]?.nome||'cenario');return c.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_')}
+const NATIVO=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+async function baixar(filename,data,mime){
+  if(NATIVO){try{const {Filesystem,Share}=window.Capacitor.Plugins;
+    const r=await Filesystem.writeFile({path:filename,data,directory:'CACHE',encoding:'utf8'});
+    await Share.share({title:filename,text:'Orçamento Agrícola CASA',url:r.uri,dialogTitle:'Enviar ou salvar '+filename});return}
+    catch(e){if(e&&/cancel/i.test(String(e.message||e)))return;toast('Não foi possível compartilhar o arquivo: '+(e&&e.message||e))}}
+  if(DL){try{await DL.save({filename,data:new Blob([data],{type:mime})});return}catch(e){}}
+  dialog('Copiar conteúdo','<p class="hint">O download não está disponível nesta visualização. Copie o conteúdo abaixo e cole num arquivo.</p><textarea id="cpy" readonly></textarea>',[['Copiar',()=>{const t=document.getElementById('cpy');navigator.clipboard.writeText(t.value).then(()=>toast('Copiado.'),()=>{t.select()});return false}],['Fechar',()=>{},true]]);
+  document.getElementById('cpy').value=data;
+}
+document.getElementById('bExport').onclick=()=>dialog('Exportar',`<p class="hint">Arquivos CSV com ponto e vírgula e vírgula decimal, prontos para abrir no Excel.</p>`,[
+  ['Resumo mensal (CSV)',()=>{baixar(`Orcamento_Agricola_Resumo_${nomeArq()}.csv`,csvResumo(),'text/csv')}],
+  ['Insumos detalhados (CSV)',()=>{baixar(`Orcamento_Agricola_Insumos_${nomeArq()}.csv`,csvInsumos(),'text/csv')}],
+  ['Cenário completo (JSON)',()=>{baixar(`Orcamento_Agricola_${nomeArq()}.json`,JSON.stringify({app:'orcamento-agricola-casa',versao:1,incluirForn,state:S}),'application/json')},true]]);
+document.getElementById('bImport').onclick=()=>document.getElementById('fileIn').click();
+document.getElementById('fileIn').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j.state||!j.state.premissas||!j.state.insumos)throw 0;S=migrar(j.state);incluirForn=true;cenAtual='planilha';dirty=true;renderCenSel();render();toast('Cenário importado. Use "Salvar como…" para guardar.')}
+  catch(_){toast('Arquivo inválido: use um JSON exportado por esta ferramenta.')}
+  e.target.value='';
+};
+
+/* ---------- INÍCIO ---------- */
+cenarios=lsLoad();Object.values(cenarios).forEach(c=>c.state&&migrar(c.state));
+{const h=(location.hash||'').slice(1);if(TABS.some(t=>t[0]===h))tabAtual=h}
+renderCenSel();render();
+(async()=>{
+  if(!window.claude||!claude.use)return;
+  try{DL=await claude.use('downloads')}catch(_){}
+  try{
+    DB=await claude.use('db');const U=await claude.use('user');UID=U?await U.id():null;
+    if(DB&&UID){
+      const t=setTimeout(()=>toast('Não foi possível ler os cenários da conta agora; usando os deste navegador.'),10000);
+      const snap=await DB.collection('data/users/'+UID).get();clearTimeout(t);
+      snap.docs.forEach(d=>{const v=d.data();if(!v||!v.state)return;try{cenarios[d.id]={nome:v.nome,atualizado:v.atualizado,incluirForn:!!v.incluirForn,state:migrar(JSON.parse(v.state))}}catch(_){}});
+      lsSave();renderCenSel();if(!dirty)render();
+    }
+  }catch(_){DB=null}
+})();
+</script>
+</body>
+</html>
