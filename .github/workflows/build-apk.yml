@@ -41,30 +41,59 @@ jobs:
       - name: Copiar o HTML para o projeto Android
         run: npx cap sync android
 
-      - name: Compilar APK
+      - name: Verificar a chave de assinatura da CASA
+        id: chave
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/casa.jks"
+            echo "assinado=sim" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Chave da CASA não cadastrada nos segredos do repositório: gerando só APK de teste, sem publicar versão."
+            echo "assinado=nao" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compilar APK assinado com a chave da CASA
+        if: steps.chave.outputs.assinado == 'sim'
         working-directory: app-orcamento-agricola/android
+        env:
+          APP_VERSION_CODE: ${{ github.run_number }}
+          CASA_KEYSTORE_FILE: ${{ runner.temp }}/casa.jks
+          CASA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CASA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CASA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../OrcamentoAgricola_CASA.apk
+
+      - name: Compilar APK de teste (sem a chave)
+        if: steps.chave.outputs.assinado != 'sim'
+        working-directory: app-orcamento-agricola/android
+        env:
+          APP_VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../OrcamentoAgricola_CASA.apk
 
-      - name: Publicar APK
+      - name: Guardar o APK na execução
         uses: actions/upload-artifact@v4
         with:
           name: OrcamentoAgricola-apk
-          path: app-orcamento-agricola/android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Renomear o APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk OrcamentoAgricola_CASA.apk
+          path: app-orcamento-agricola/OrcamentoAgricola_CASA.apk
 
       - name: Publicar versão para baixar no celular
+        if: steps.chave.outputs.assinado == 'sim'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-v${{ github.run_number }}
-          name: Orçamento Agrícola CASA - versão ${{ github.run_number }}
+          name: Orçamento Agrícola CASA - versão 1.0.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           make_latest: true
           body: |
-            APK de teste do app Orçamento Agrícola CASA.
-            No celular, toque em OrcamentoAgricola_CASA.apk abaixo para baixar e instalar
-            (o Android pede para permitir instalar apps desta fonte).
+            APK do app Orçamento Agrícola CASA, assinado com a chave da CASA.
+            No celular, toque em OrcamentoAgricola_CASA.apk abaixo para baixar e instalar.
+            As próximas versões instalam por cima desta, sem perder os cenários salvos.
           files: app-orcamento-agricola/OrcamentoAgricola_CASA.apk
