@@ -1,4 +1,4 @@
-name: Gerar APK - Orçamento Agrícola
+name: Gerar APK - Planejamento/Orçamento CASA
 
 on:
   push:
@@ -101,11 +101,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-v${{ github.run_number }}
-          name: Orçamento Agrícola CASA - versão 1.0.${{ github.run_number }}
+          name: Planejamento/Orçamento CASA - versão 1.1.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           make_latest: true
           body: |
-            APK do app Orçamento Agrícola CASA, assinado com a chave da CASA.
-            No celular, toque em OrcamentoAgricola_CASA.apk abaixo para baixar e instalar.
-            As próximas versões instalam por cima desta, sem perder os cenários salvos.
+            APK do app Planejamento/Orçamento CASA (Consolidado, Agrícola, Indústria, Oficina e Administrativo), assinado com a chave da CASA.
+            No celular, toque em OrcamentoAgricola_CASA.apk abaixo para baixar e instalar. Quem já tem o app Orçamento Agrícola recebe esta versão como atualização, sem desinstalar.
+            Os cenários ficam salvos no próprio celular; para passar um orçamento para outra pessoa, use Exportar e Importar.
           files: app-orcamento-agricola/OrcamentoAgricola_CASA.apk

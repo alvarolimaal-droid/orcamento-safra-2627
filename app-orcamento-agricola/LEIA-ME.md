@@ -1,10 +1,10 @@
-# Orçamento Agrícola CASA — app Android
+# Planejamento/Orçamento CASA — app Android
 
-Este projeto transforma a ferramenta HTML "Orçamento Agrícola CASA" num aplicativo Android (APK), usando o Capacitor. O código da tela é o mesmo do artefato: está em `www/index.html`.
+Este projeto transforma a ferramenta HTML "Orçamento CASA" (Consolidado, Agrícola, Indústria, Oficina e Administrativo) num aplicativo Android (APK), usando o Capacitor. O código da tela é o mesmo do artefato: está em `www/index.html`. Desde a versão 1.1 o app se chama **Planejamento/Orçamento**; o pacote continua o mesmo, então instala por cima da versão Orçamento Agrícola.
 
 ## O que já está pronto
 
-- Projeto Android completo (pasta `android/`), com nome **Orçamento Agrícola**, pacote `br.com.casa.orcamentoagricola` e ícone com o símbolo da Central Açucareira Santo Antônio.
+- Projeto Android completo (pasta `android/`), com nome **Planejamento/Orçamento** (antes Orçamento Agrícola), pacote `br.com.casa.orcamentoagricola` e ícone com o símbolo da Central Açucareira Santo Antônio.
 - Cenários salvos **no próprio aparelho**.
 - Exportação de CSV e JSON pelo **menu de compartilhar do Android** (WhatsApp, e-mail, Drive, salvar em arquivos).
 - Automação que gera o APK sozinha no GitHub (`.github/workflows/build-apk.yml`, na raiz do repositório; roda só quando algo muda nesta pasta).
